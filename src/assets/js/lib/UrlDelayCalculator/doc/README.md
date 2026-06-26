@@ -20,13 +20,6 @@ This utility is designed as a stateless, static class, ensuring it runs safely a
 - **High Performance:** Pre-compiles regular expression rules to optimize performance when processing large URL lists.
 - **Detailed Results:** Calculates both `cumulative` (for `setTimeout`) and `individual` (for `async/await` loops) delays.
 
-## Installation
-
-```bash
-npm install url-delay-calculator
-```
-*(Note: This is a hypothetical package name for demonstration.)*
-
 ## Basic Usage
 
 Here's a simple example of how to use the calculator.
