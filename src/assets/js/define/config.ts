@@ -1,15 +1,40 @@
+/**
+ *  Note: When changing the value, please also update the following too.
+ *  - validation logic in `src/assets/js/define/validation.ts`
+ *  - types in `src/assets/js/define/types.ts`
+ */
+
+// Import WXT browser API
+import { browser } from "wxt/browser";
+
+// Import Module
+import { createDateInfo } from "./utils/createDateInfo";
+
 // Import Types
 import type { Config } from "./types";
 
+
+
 export const defaultConfig: Config = {
-	Information: {
-		name   : null,  // manifest.name,
-		version: null,  // manifest.version
-		date   : {
-			timestamp: null,  // new Date()
-			iso8601  : null   // new Date().toISOString()
-		}
-	},
+	/**
+	 * Localize scope using an IIFE.
+	 *
+	 * Encapsulate `manifest` and `dateInfo` within the `Information` initialization logic.
+	 */
+	Information: (() => {
+		const manifest = browser.runtime.getManifest();
+		const dateInfo = createDateInfo();
+
+		return {
+			name   : manifest.name,
+			version: manifest.version,
+			date   : {
+				timestamp: dateInfo.timestamp,  // unix timestamp (ms)
+				iso8601  : dateInfo.iso8601     // ISO 8601 string of the current time
+			}
+		};
+	})(),
+
 	Debug: {
 		logging       : true,   // true >> Enables console output
 		loglevel      : "warn", // "all" | "trace" | "debug" | "info" | "warn" | "error" | "silent"

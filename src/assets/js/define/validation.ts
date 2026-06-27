@@ -1,12 +1,10 @@
-// WXT provided cross-browser compatible API.
-import { browser } from "wxt/browser";
-
 // Import NPM Package
 import v8n from "v8n";
 
 // Import Module
 import { ArrayOfObjectsValidator } from "@/assets/js/lib/ArrayOfObjectsValidator";
 import { ColorManager }            from "@/assets/js/lib/ColorManager";
+import { createDateInfo }          from "./utils/createDateInfo";
 
 // Import Object
 import { LOG_LEVELS }    from "@/assets/js/lib/ConsoleManager/types";
@@ -17,6 +15,9 @@ import * as Constants    from "./constants";
 import type { VerificationRule } from "./types";
 
 
+
+// Lazily generates synchronized date info for fallback values in validation rules.
+const informationDateFail = createDateInfo();
 
 // v8n Custom Rules
 declare module "v8n" {
@@ -33,13 +34,11 @@ v8n.extend({
 	isSupportCssColor: () => (str) => { return ColorManager.isValidColor(str); }
 });
 
-const manifest = browser.runtime.getManifest();
-
 const VerificationRules: VerificationRule[] = [
 	// Information
 	{
 		property: "Information.name",
-		fail    : () => { return manifest.name; },
+		fail    : () => { return defaultConfig.Information.name; },
 		rule    : (value) => {
 			return v8n()
 				.not.undefined()
@@ -50,7 +49,7 @@ const VerificationRules: VerificationRule[] = [
 	},
 	{
 		property: "Information.version",
-		fail    : () => { return manifest.version; },
+		fail    : () => { return defaultConfig.Information.version; },
 		rule    : (value) => {
 			return v8n()
 				.not.undefined()
@@ -62,7 +61,7 @@ const VerificationRules: VerificationRule[] = [
 	},
 	{
 		property: "Information.date.timestamp",
-		fail    : () => { return Date.now(); },
+		fail    : () => { return informationDateFail.timestamp; },
 		rule    : (value) => {
 			return v8n()
 				.not.undefined()
@@ -73,7 +72,7 @@ const VerificationRules: VerificationRule[] = [
 	},
 	{
 		property: "Information.date.iso8601",
-		fail    : () => { return new Date().toISOString(); },
+		fail    : () => { return informationDateFail.iso8601; },
 		rule    : (value) => {
 			return v8n()
 				.not.undefined()
