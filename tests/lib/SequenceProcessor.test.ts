@@ -167,6 +167,30 @@ const testData = {
 				cloneCalled: true,
 				isApplied: true
 			}
+		},
+		{
+			name: "should skip rule safely if lifecycle version comparison fails",
+			input: {
+				data: { count: 0 },
+				rules: [
+					{
+						meta: { name: "Lifecycle Rule", description: { reason: "test" } },
+						spec: { lifecycle: { introduced: "1.0.0" } },
+						process: {
+							condition: () => true,
+							execute: ({ data }: { data: { count: number } }) => {
+								data.count = 1;
+								return data;
+							}
+						}
+					}
+				],
+				context: { version: "invalid_version" } // This will cause CompareVersions to throw
+			},
+			expected: {
+				count: 0,
+				isApplied: false
+			}
 		}
 	]
 } as const satisfies Record<string, readonly TestCase[]>;
@@ -200,7 +224,8 @@ describe("SequenceProcessor", () => {
 
 			const originalInputRef = input.data;
 
-			const result = await processor.process(input.data, {}, options);
+			const testContext = "context" in input ? input.context : {};
+			const result = await processor.process(input.data, testContext, options);
 
 			const returnData: IntentionalAnyForValidation = {};
 			const expectedKeys = Object.keys(caseData.expected || {});
