@@ -2,12 +2,12 @@
  * Sequence rule definitions for the v1 series of settings.
  *
  * @file
- * @lastModified 2026-06-20
+ * @lastModified 2026-06-29
  */
 
 // Import Module
 import { cloneObject }     from "@/assets/js/lib/CloneObject";
-import { compareVersions } from "@/assets/js/utils/CompareVersions";
+import { CompareVersions } from "@/assets/js/lib/CompareVersions";
 
 // Import Object
 import { define } from "@/assets/js/define";
@@ -176,18 +176,11 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 		order: 5,
 		process: {
 			condition: ({ data }) => {
-				const isSameOrEarlier = (base: unknown, target: unknown) => {
-					const comp = compareVersions(base, target);
-					return comp === 0 || comp === -1;
-				};
-
-				let   isTargetVersion = false;
-				const base            = "1.4.0";
-				let   target          = null;
+				let isTargetVersion = false;
 
 				try {
-					target = data.Information?.version ?? "1.0.0";
-					isTargetVersion = isSameOrEarlier(base, target);
+					const configVersion = data.Information?.version ?? "1.0.0";
+					isTargetVersion = CompareVersions.lte(configVersion, "1.4.0");
 				} catch (error) {
 					console.error("ERROR(sequence): rule error: failed to compare versions", { error });
 				}
@@ -352,7 +345,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 			condition: ({ data }) => {
 				const configVersion = data.Information?.version ?? "0.0.0";
 				try {
-					if (compareVersions("1.18.0", configVersion) !== -1) {
+					if (CompareVersions.gte(configVersion, "1.18.0")) {
 						return false;
 					}
 				} catch (error) {
