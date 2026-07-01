@@ -3,13 +3,13 @@
  * Provides a structured way to apply transformations, handle errors, and manage context-aware rule execution.
  *
  * @file
- * @lastModified 2026-06-20
+ * @lastModified 2026-06-29
  *
- * @dependency compareVersions
+ * @dependency CompareVersions
  */
 
 // Import Module
-import { compareVersions } from "@/assets/js/utils/CompareVersions";
+import { CompareVersions } from "@/assets/js/lib/CompareVersions";
 import { loadRules }       from "./loadRules";
 
 // Import Types
@@ -237,11 +237,17 @@ export class SequenceProcessor<T, C> {
 			if (!currentVersion) {
 				return false;  // For safety, skip rules with lifecycle specs if version is unknown
 			}
-			if (rule.spec.lifecycle.introduced && compareVersions(currentVersion, rule.spec.lifecycle.introduced) === 1) {
-				return false;  // Skip because the version has not reached the introduced version
-			}
-			if (rule.spec.lifecycle.obsoleted  && compareVersions(currentVersion, rule.spec.lifecycle.obsoleted) !== 1) {
-				return false;  // Skip because the version has reached the obsoleted version
+
+			try {
+				if (rule.spec.lifecycle.introduced && CompareVersions.lt(currentVersion, rule.spec.lifecycle.introduced)) {
+					return false;  // Skip because the version has not reached the introduced version
+				}
+				if (rule.spec.lifecycle.obsoleted  && CompareVersions.gte(currentVersion, rule.spec.lifecycle.obsoleted)) {
+					return false;  // Skip because the version has reached or passed the obsoleted version
+				}
+			} catch (error) {
+				console.error(`Rule '${rule.meta?.name}': lifecycle version comparison failed`, { error });
+				return false;  // For safety, skip rules when version comparison fails
 			}
 		}
 
