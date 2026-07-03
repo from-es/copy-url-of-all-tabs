@@ -45,7 +45,7 @@ const testData = {
 			}
 		},
 		{
-			name: "should apply mutations if condition returns true",
+			name: "should not leak condition mutations to execute (condition receives isolated copy)",
 			input: {
 				data: { count: 0 },
 				rules: [
@@ -53,7 +53,7 @@ const testData = {
 						meta: { name: "Valid Rule", description: { reason: "test" } },
 						process: {
 							condition: ({ data }: { data: { count: number } }) => {
-								data.count = 1; // Mutation allowed in condition if returning true
+								data.count = 1; // Mutation on isolated copy — discarded before execute
 								return true;
 							},
 							execute: ({ data }: { data: { count: number } }) => {
@@ -65,7 +65,7 @@ const testData = {
 				]
 			},
 			expected: {
-				count: 2,
+				count: 1,
 				isApplied: true
 			}
 		},

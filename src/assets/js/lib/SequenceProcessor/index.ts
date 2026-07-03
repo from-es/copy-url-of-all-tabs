@@ -3,7 +3,7 @@
  * Provides a structured way to apply transformations, handle errors, and manage context-aware rule execution.
  *
  * @file
- * @lastModified 2026-06-29
+ * @lastModified 2026-07-02
  *
  * @dependency CompareVersions
  */
@@ -173,13 +173,18 @@ export class SequenceProcessor<T, C> {
 		originalData  : T
 	): Promise<boolean> {
 		try {
-			if (typeof rule.process.condition === "function" && !(await rule.process.condition(arg))) {
-				state.data = dataBeforeRule;  // Restore to prevent leakage of potential mutations in condition
+			// Isolate condition evaluation: clone data so that mutations in condition
+			// cannot leak into the execute phase or pollute the processing state.
+			const clone                                = this.getCloneFn(options);
+			const conditionArg: SequenceArgument<T, C> = { ...arg, data: clone(arg.data) };
+
+			if (typeof rule.process.condition === "function" && !(await rule.process.condition(conditionArg))) {
+				state.data = dataBeforeRule;  // Safety net: restore in case of unexpected reference leaks
 
 				return false;  // Skip due to condition check
 			}
 
-			// Execute 'execute'. If 'condition' was true, proceed while maintaining its side effects.
+			// Execute 'execute'. Condition's side effects are discarded; execute receives clean state.
 			state.data      = await rule.process.execute(arg);
 			state.isApplied = true;
 
