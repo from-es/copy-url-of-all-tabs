@@ -2,7 +2,7 @@
  * Sequence rule definitions for the v1 series of settings.
  *
  * @file
- * @lastModified 2026-06-29
+ * @lastModified 2026-07-02
  */
 
 // Import Module
@@ -46,7 +46,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				const newData = cloneObject(data) as any;
 
 				// Migration
-				newData.Filtering.Copy  = { enable: true };
+				newData.Filtering.Copy  = { enable: newData.Filtering.enable };
 				newData.Filtering.Paste = { enable: newData.Filtering.enable };
 
 				// Delete
@@ -109,7 +109,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 		},
 		order: 3,
 		process: {
-			condition: ({ data }) => !Object.hasOwn(data?.Tab ?? {}, "customDelay"),
+			condition: ({ data, context }) => !Object.hasOwn(data?.Tab ?? {}, "customDelay") && !!context.Tab?.customDelay,
 			execute  : ({ data, context }) => {
 				const newData = cloneObject(data);
 
@@ -171,7 +171,9 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 			}
 		},
 		spec: {
-			lifecycle: { introduced: "1.5.0", obsoleted: "1.5.0" } // Only applicable if introduced in 1.5.0 (actually this logic depends on saved data version, so it's a bit different. Let's keep condition).
+			// Note: No `obsoleted` is set because the condition itself checks the saved config version (data.Information.version),
+			// so this rule should remain eligible for all future extension versions.
+			lifecycle: { introduced: "1.5.0" }
 		},
 		order: 5,
 		process: {
@@ -226,7 +228,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 		},
 		order: 6,
 		process: {
-			condition: ({ data }) => !Object.hasOwn(data?.Tab ?? {}, "TaskControl"),
+			condition: ({ data, context }) => !Object.hasOwn(data?.Tab ?? {}, "TaskControl") && !!context.Tab?.TaskControl,
 			execute  : ({ data, context }) => {
 				const newData = cloneObject(data);
 
@@ -310,7 +312,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 		},
 		order: 8,
 		process: {
-			condition: ({ data }) => !Object.hasOwn(data, "Badge"),
+			condition: ({ data, context }) => !Object.hasOwn(data, "Badge") && !!context.Badge,
 			execute  : ({ data, context }) => {
 				const newData = cloneObject(data);
 
@@ -385,7 +387,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 		},
 		order: 10,
 		process: {
-			condition: ({ data }) => !Object.hasOwn(data?.Debug ?? {}, "loglevel"),
+			condition: ({ data, context }) => !Object.hasOwn(data?.Debug ?? {}, "loglevel") && !!context.Debug?.loglevel,
 			execute  : ({ data, context }) => {
 				const newData = cloneObject(data);
 
@@ -417,7 +419,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 		},
 		order: 11,
 		process: {
-			condition: ({ data }) => !Object.hasOwn(data?.Debug ?? {}, "methodLabel"),
+			condition: ({ data, context }) => !Object.hasOwn(data?.Debug ?? {}, "methodLabel") && context.Debug?.methodLabel !== undefined,
 			execute  : ({ data, context }) => {
 				const newData = cloneObject(data);
 
@@ -485,7 +487,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 		},
 		order: 13,
 		process: {
-			condition: ({ data }) => !Object.hasOwn(data, "KeyBindings"),
+			condition: ({ data, context }) => !Object.hasOwn(data, "KeyBindings") && !!context.KeyBindings,
 			execute  : ({ data, context }) => {
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const newData = cloneObject(data) as any;
