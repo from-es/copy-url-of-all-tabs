@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 - The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.26.0] - 2026-07-04
+
+### Changed
+
+- Enhanced settings migration logic to use robust Semantic Versioning (SemVer) comparison, improving the reliability of configuration updates.
+
+### Fixed
+
+- Fixed an issue where the filtering enablement state and custom delay URL settings were not correctly inherited or migrated during version upgrades.
+- Fixed console warnings that could occur during initial extension setup or when resetting settings.
+- Fixed potential errors or crashes in settings processing when handling invalid version strings.
+
 ## [1.25.0] - 2026-06-21
 
 ### Changed

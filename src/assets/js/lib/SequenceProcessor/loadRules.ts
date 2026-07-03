@@ -3,7 +3,7 @@
  * Handles both direct rule arrays and module maps from `import.meta.glob`.
  *
  * @file
- * @lastModified 2026-06-20
+ * @lastModified 2026-07-02
  */
 
 import type { SequenceRule } from "./types";
@@ -45,14 +45,11 @@ function extractRulesFromModules<T, C>(modules: ImportModules<T, C> | SequenceRu
 	for (const path in modules) {
 		const module = modules[path];
 
-		try {
-			if (!module || !Array.isArray(module.rules)) {
-				throw new Error(`Error: module at "${path}" does not have a valid "rules" export in extractRulesFromModules`);
-			}
-			allRules.push(...module.rules);
-		} catch (error) {
-			throw new Error(`Failure: failed to load rules from "${path}" in extractRulesFromModules`, { cause: error });
+		if (!module || !Array.isArray(module.rules)) {
+			throw new Error(`Error: module at "${path}" does not have a valid "rules" export in extractRulesFromModules`);
 		}
+
+		allRules.push(...module.rules);
 	}
 
 	return allRules;
@@ -116,8 +113,12 @@ function partitionRules<T, C>(rules: SequenceRule<T, C>[]): PartitionedRules<T, 
 				if (typeof rule.spec !== "object" || rule.spec === null) {
 					errors.push("'spec' must be an object.");
 				} else {
-					if (rule.spec.platforms !== undefined && !Array.isArray(rule.spec.platforms)) {
-						errors.push("'spec.platforms' must be an array of strings.");
+					if (rule.spec.platforms !== undefined) {
+						if (!Array.isArray(rule.spec.platforms)) {
+							errors.push("'spec.platforms' must be an array of strings.");
+						} else if (rule.spec.platforms.some(p => typeof p !== "string")) {
+							errors.push("'spec.platforms' must contain only string elements.");
+						}
 					}
 					if (rule.spec.lifecycle !== undefined) {
 						if (typeof rule.spec.lifecycle !== "object" || rule.spec.lifecycle === null) {

@@ -45,7 +45,7 @@ const testData = {
 			}
 		},
 		{
-			name: "should apply mutations if condition returns true",
+			name: "should not leak condition mutations to execute (condition receives isolated copy)",
 			input: {
 				data: { count: 0 },
 				rules: [
@@ -53,7 +53,7 @@ const testData = {
 						meta: { name: "Valid Rule", description: { reason: "test" } },
 						process: {
 							condition: ({ data }: { data: { count: number } }) => {
-								data.count = 1; // Mutation allowed in condition if returning true
+								data.count = 1; // Mutation on isolated copy — discarded before execute
 								return true;
 							},
 							execute: ({ data }: { data: { count: number } }) => {
@@ -65,7 +65,7 @@ const testData = {
 				]
 			},
 			expected: {
-				count: 2,
+				count: 1,
 				isApplied: true
 			}
 		},
@@ -167,6 +167,30 @@ const testData = {
 				cloneCalled: true,
 				isApplied: true
 			}
+		},
+		{
+			name: "should skip rule safely if lifecycle version comparison fails",
+			input: {
+				data: { count: 0 },
+				rules: [
+					{
+						meta: { name: "Lifecycle Rule", description: { reason: "test" } },
+						spec: { lifecycle: { introduced: "1.0.0" } },
+						process: {
+							condition: () => true,
+							execute: ({ data }: { data: { count: number } }) => {
+								data.count = 1;
+								return data;
+							}
+						}
+					}
+				],
+				context: { version: "invalid_version" } // This will cause CompareVersions to throw
+			},
+			expected: {
+				count: 0,
+				isApplied: false
+			}
 		}
 	]
 } as const satisfies Record<string, readonly TestCase[]>;
@@ -200,7 +224,8 @@ describe("SequenceProcessor", () => {
 
 			const originalInputRef = input.data;
 
-			const result = await processor.process(input.data, {}, options);
+			const testContext = "context" in input ? input.context : {};
+			const result = await processor.process(input.data, testContext, options);
 
 			const returnData: IntentionalAnyForValidation = {};
 			const expectedKeys = Object.keys(caseData.expected || {});

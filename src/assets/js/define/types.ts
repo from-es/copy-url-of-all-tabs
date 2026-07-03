@@ -47,11 +47,11 @@ type KeyBindings = {
 
 type Config_Common = {
 	Information: {
-		name   : string | null;
-		version: string | null;
+		name   : string;
+		version: string;
 		date   : {
-			timestamp: number | null;
-			iso8601  : string | null;
+			timestamp: number;
+			iso8601  : string;
 		};
 	};
 	Debug: {

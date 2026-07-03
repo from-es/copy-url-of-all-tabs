@@ -1,6 +1,6 @@
 # SequenceProcessor Specification
 
-**Last Updated:** June 20, 2026
+**Last Updated:** July 20, 2026
 
 The `SequenceProcessor` class is the core component that manages and executes a sequence of processing steps (rules) to transform data objects.
 
@@ -29,7 +29,7 @@ When `process(data, context, options)` is called, the following steps are execut
 3. **Rule Filtering (`shouldExecute`):**
 	- Computes whether to execute the rule by comparing the rule's `spec` (enabled, platforms, lifecycle) with the current `context`. Rules not matching the execution environment are automatically skipped.
 4. **Individual Rule Execution (`executeRuleStep`):**
-	- **Condition Check (`condition`):** Determines if the rule should run (e.g., checking if a specific property exists).
+	- **Condition Check (`condition`):** Determines if the rule should run (e.g., checking if a specific property exists). The `condition` function receives a deep-cloned copy of the current data, so any mutations it makes are discarded and never leak into the `execute` phase.
 	- **Execution (`execute`):** Transforms the data.
 	- **Error Handling:** If an error occurs during execution, the rule's `critical` flag is checked:
 	  - **Critical (true):** Instantly aborts processing and rolls back the entire data object to the initial snapshot.
@@ -45,6 +45,21 @@ When `process(data, context, options)` is called, the following steps are execut
 - **`cloneFn` (function):** Specifies the function used for deep copying objects (defaults to `structuredClone`).
 
 ## Notes
+
+### Condition Function Isolation
+
+The `condition` function always receives a **deep-cloned copy** of the processing data. This means:
+
+- Any mutations made to `data` inside `condition` are discarded regardless of the return value.
+- The `execute` function always receives clean, unmodified data from the previous processing state.
+- Rule authors should treat `condition` as a **pure predicate** (read-only evaluation) and perform all data transformations exclusively in `execute`.
+
+**Supplement — definition and implementation notes for `pure predicate`:**
+
+- A function that returns the same boolean value for the same input (deterministic).
+- Must not modify external state or produce side effects (avoid destructive changes to the input object, external I/O, state writes, or long-running operations).
+- Only read the input data; delegate any data transformation or side-effecting work to `execute`.
+- Typically expected to return a synchronous `boolean`. If asynchronous implementations are permitted, explicitly return `Promise<boolean>` and document that behavior.
 
 ### Deep Copying Objects
 
