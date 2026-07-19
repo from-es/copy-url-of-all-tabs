@@ -13,7 +13,7 @@ const getViteConfig: (env: ConfigEnv) => WxtViteConfig | Promise<WxtViteConfig> 
 	};
 };
 const getManifest = (env: ConfigEnv): UserManifest => {
-	const obj: UserManifest = { ...manifest };  // 元の manifest を変更しないようにコピーを作成
+	const obj: UserManifest = structuredClone(manifest); // Create a deep copy to avoid modifying the original manifest
 	const browser           = env.browser;
 
 	switch (browser) {
