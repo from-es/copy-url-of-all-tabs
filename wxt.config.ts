@@ -3,7 +3,6 @@ import { type ConfigEnv, type WxtViteConfig } from "wxt";
 import { manifest }                           from "./src/manifest";
 
 
-// eslint-disable-next-line no-unused-vars
 const getViteConfig: (env: ConfigEnv) => WxtViteConfig | Promise<WxtViteConfig> = (env) => {
 	// console.debug("Debug: env:", env);
 
