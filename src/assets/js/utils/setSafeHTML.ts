@@ -32,9 +32,8 @@ function isEmptyString(value: unknown): boolean {
  * Both parameters are typed as `unknown` intentionally to enforce Fail-Fast validation
  * regardless of how the function is called at runtime (e.g., via untyped JavaScript).
  *
- * @param  {unknown}   element      - The value to validate
- * @param  {string}    functionName - The name of the calling function
- * @throws {TypeError}                If validation fails
+ * @param  {unknown}   element - The value to validate
+ * @throws {TypeError}           If validation fails
  */
 function validateElement(element: unknown): void {
 	if (!element) {
