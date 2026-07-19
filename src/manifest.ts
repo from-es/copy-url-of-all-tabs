@@ -33,7 +33,7 @@ export const manifest: UserManifest = {
 				- Firefox: 117 & later
 			field-sizing (https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/field-sizing)
 				- Chrome : 123 & later
-				- Firefox: No support@2025-12-10
+				- Firefox: 152 & later
 		JavaScript
 			Popover API (https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)
 				- Chrome : 114 & later
