@@ -37,6 +37,8 @@
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
     "@commitlint/config-conventional": "^21.0.2",
+    "@eslint/json": "^2.0.1",
+    "@stylistic/eslint-plugin": "^5.10.0",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@testing-library/svelte": "^5.3.1",
     "@tsconfig/svelte": "^5.0.8",
@@ -49,6 +51,8 @@
     "eslint": "^9.39.2",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-jsdoc": "^63.0.2",
+    "eslint-plugin-markdown": "^5.1.0",
+    "eslint-plugin-markdownlint": "^0.10.1",
     "eslint-plugin-svelte": "^3.19.0",
     "globals": "^17.6.0",
     "husky": "^9.1.7",

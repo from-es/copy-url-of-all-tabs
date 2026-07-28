@@ -1,0 +1,19 @@
+# NOTE: To enable these features in Visual Studio Code,
+# you must install the "EditorConfig for VS Code" extension (editorconfig.editorconfig).
+
+# Top-most EditorConfig file
+root = true
+
+# Only HTML and CSS files are supported.
+#
+# Other file types (e.g. JavaScript, TypeScript, Markdown) are handled in `eslint.config.js`.
+[*.{html,htm,css}]
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Exclude these files from the rule so that they are not affected even if they are opened or auto-saved.
+[{node_modules/**,.output/**}]
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset

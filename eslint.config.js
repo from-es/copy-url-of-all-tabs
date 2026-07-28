@@ -1,13 +1,115 @@
 import js from "@eslint/js";
+import json from "@eslint/json";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 import svelte from "eslint-plugin-svelte";
 import importPlugin from "eslint-plugin-import";
 import jsdoc from "eslint-plugin-jsdoc";
 
+import markdownlint from "eslint-plugin-markdownlint";
+import markdownlintParser from "eslint-plugin-markdownlint/parser.js";
+import stylistic from "@stylistic/eslint-plugin";
 
 
-/** @type {FlatConfig} */
+
+/**
+ * 連続空行の最大数
+ */
+const MULTIPLE_EMPTY_LINES_MAX = 3;
+
+/**
+ * Common rules regarding line endings and line breaks
+ *
+ * @type {import('eslint').Linter.RulesRecord}
+ */
+const lineBreakRules = {
+	// 末尾に最低1つの改行を要求する
+	"@stylistic/eol-last": [ "error", "always" ],
+
+	// 末尾の連続空行は禁止(0)、コード途中は多くてもOK(Max: 3)にする
+	"@stylistic/no-multiple-empty-lines": [ "error", { "max": MULTIPLE_EMPTY_LINES_MAX, "maxEOF": 0 } ],
+
+	// 改行コード（LFに統一）
+	"@stylistic/linebreak-style": [ "error", "unix" ]
+};
+
+/**
+ * 改行・空行に関連するルール
+ *
+ * @type {FlatConfig[]}
+ * */
+const customRulesLineBreakRules = [
+	//	HTML, CSS は .editorconfig で適用する為、こちらでは設定を行わない
+
+	// / Markdown: markdownlint ルールを適用
+	{
+		files: [
+			"**/*.md",
+			"**/*.markdown"
+		],
+		languageOptions: {
+			parser: markdownlintParser,
+		},
+		plugins: {
+			markdownlint,
+		},
+		rules: {
+			"markdownlint/md047": "error",                                             // MD047: ファイル末尾の単一改行を強制 (eol-last 相当)
+			"markdownlint/md012": [ "error", { maximum: MULTIPLE_EMPTY_LINES_MAX } ],  // MD012: 連続空行の制限 (no-multiple-empty-lines 相当)
+			"markdownlint/md009": "error",                                             // MD009: 行末の不要なスペース禁止
+		}
+	},
+
+	// JavaScript/TypeScript/JSON: stylistic ルールを適用
+	{
+		files: [
+			"**/*.js", "**/*.cjs", "**/*.mjs", "**/*.jsx",
+			"**/*.ts", "**/*.tsx",
+			"**/*.svelte", "**/*.svelte.js", "**/*.svelte.ts",
+			"**/*.json"
+		],
+		ignores: [
+			"package.json",       // espree で JSON をパースすると "Unexpected token" 等のエラーになる為、対象から除外
+			"package-lock.json",  // 同上
+		],
+		plugins: {
+			"@stylistic": stylistic,
+		},
+		rules: {
+			...lineBreakRules
+		}
+	}
+];
+
+/**
+ * プリセット設定配列のうち `files` が未指定のエントリにのみ、
+ * デフォルトの対象ファイルパターンを補って返す。
+ *
+ * 背景: js.configs.recommended や svelte.configs.recommended 等の
+ * プリセットには `files` を指定していないエントリが含まれることがあり、
+ * flat config では `files` 未指定 = 全ファイル対象となってしまう。
+ * これにより CSS/HTML/Markdown/JSON など非JS言語のファイルに対して
+ * JS/Svelte 専用ルール（no-irregular-whitespace, svelte/comment-directive 等）が
+ * 誤って適用され、パーサー/プロセッサ不整合によるクラッシュを引き起こす。
+ * このユーティリティで、意図した範囲にのみ適用されるよう補正する。
+ *
+ * @param   {FlatConfig | FlatConfig[]} configs      - 補正対象のプリセット（単一 or 配列）
+ * @param   {string[]}                  defaultFiles - files が無い場合に適用するパターン
+ * @returns {FlatConfig[]}
+ */
+const restrictFiles = (configs, defaultFiles) => {
+	const arr = Array.isArray(configs) ? configs : [ configs ];
+
+	return arr.map((cfg) => (
+		cfg.files ? cfg : { ...cfg, files: defaultFiles }
+	));
+};
+
+/**
+ * Common Rules for js/mjs//ts/Svelte files
+ *
+ * @type {FlatConfig}
+ * */
 const customRules = [
 	{
 		files: [
@@ -49,10 +151,6 @@ const customRules = [
 			},
 		},
 		rules: {
-			// File Rules
-			"eol-last"       : [ "error", "never" ],  // ファイル末尾に少なくとも 1つの改行 (または改行がない) を強制
-			"linebreak-style": [ "error", "unix" ],   // 改行コードの指定
-
 			// Possible Errors
 			"no-fallthrough"  : "error",  // case ステートメントのフォールスルーを禁止
 			"no-return-assign": "error",  // return ステートメントで代入演算子を使用禁止
@@ -207,9 +305,6 @@ const customRules = [
 		}
 	},
 	{
-		ignores: [
-			"**/*.json" // json は対象から除外
-		],
 		files: [
 			"**/*.js",
 			"**/*.mjs",
@@ -246,24 +341,25 @@ const customRulesForJSON = [
 		files: [
 			"**/*.json"
 		],
-		rules: {
-			// File Rules
-			"linebreak-style": [ "error", "unix" ],
-
+		ignores: [
+			"package.json",       // package.json は npm-check-updates 等のツールによる自動更新があるため無視
+			"package-lock.json",  // npm が自動生成する package-lock.json は無視
+		],
+		plugins : { json },
+		language: "json/json",
+		rules   : {
 			// Stylistic Issues
-			"comma-style": [ "error", "last" ],
-			// "indent"     : [ "error", "tab" ],  // npm-check-updates 等のツールによる package.json 更新時のスペースインデント維持のため無効化
+			// "indent": [ "error", "tab" ],  // npm-check-updates 等のツールによる package.json 更新時のスペースインデント維持のため無効化
 
 			// Spacing
 			"array-bracket-spacing": [ "error", "always" ],
 			"no-trailing-spaces"   : "error",
-			"comma-spacing"        : [ "error", { "before": false, "after": true } ],
-
-			// 誤検知回避用
-			"@typescript-eslint/no-unused-expressions": "off"
+			"comma-spacing"        : [ "error", { "before": false, "after": true } ]
 		}
 	}
 ];
+
+
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [
@@ -283,16 +379,47 @@ export default [
 		}
 	},
 
-	// ESLint recommended configs
-	js.configs.recommended,
-	...tseslint.configs.recommended,
-	...svelte.configs.recommended,
+	// js.configs.recommended は files 未指定エントリを含むため、JS/TS/Svelte 系のみに限定する
+	...restrictFiles(js.configs.recommended, [
+		"**/*.js",
+		"**/*.mjs",
+		"**/*.ts",
+		"**/*.mts",
+		"**/*.svelte",
+		"**/*.svelte.js"
+	]),
+
+	// tseslint.configs.recommended も files 未指定エントリ（@typescript-eslint/* ルール本体等）を含むため TS/Svelte 系のみに限定する
+	...restrictFiles(tseslint.configs.recommended, [
+		"**/*.ts",
+		"**/*.mts",
+		"**/*.cts",
+		"**/*.tsx",
+		"**/*.svelte",
+		"**/*.svelte.ts",
+	]),
+
+	// svelte.configs.recommended も files 未指定エントリ（comment-directive 等）を含むため .svelte のみに限定する
+	...restrictFiles(svelte.configs.recommended, [
+		"**/*.svelte",
+		"**/*.svelte.js",
+		"**/*.svelte.ts"
+	]),
 
 	// Rules for TypeScript
 	{
 		files: [
 			"**/*.ts",
 			"**/*.mts"
+		],
+		// @eslint/markdown の processor が Markdown 内のコードフェンスを
+		// "README.md/0_0.ts" のような仮想ファイルとして切り出すことがあり、
+		// files パターンがこれにもマッチしてしまう。
+		// これらは実際の tsconfig.json の include に含まれないため、
+		// parserOptions.project 指定を適用すると Parsing error になる。
+		ignores: [
+			"**/*.md/**",
+			"**/*.markdown/**"
 		],
 		languageOptions: {
 			parser: tseslint.parser,
@@ -327,6 +454,7 @@ export default [
 	// Add, Custom Rules
 	...customRules,
 	...customRulesForJSON,
+	...customRulesLineBreakRules,
 
 	// Override or add specific rules for TypeScript after recommended configs
 	{
