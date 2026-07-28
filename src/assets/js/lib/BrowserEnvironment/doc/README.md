@@ -23,7 +23,7 @@ The main class for obtaining browser environment information.
 *   **Methods:**
     *   `async get(): Promise<BrowserEnvironmentResult>`:
         *   Asynchronously obtains browser environment information.
-        *   If `navigator.userAgentData` is available, it calls `getUserAgentClientHints()`; otherwise, it calls `getUserAgent()`. 
+        *   If `navigator.userAgentData` is available, it calls `getUserAgentClientHints()`; otherwise, it calls `getUserAgent()`.
         *   If neither is available, it returns an error result.
         *   If an unexpected error occurs, it logs the error to the console and returns an error result.
     *   `#createErrorResult(message: string): BrowserEnvironmentResult` (private):
