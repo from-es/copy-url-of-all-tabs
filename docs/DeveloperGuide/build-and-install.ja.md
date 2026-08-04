@@ -42,10 +42,10 @@
 本番用ビルドを作成する場合や、テストのために手動で 1 回ビルドを行う場合は、以下のコマンドを使用します。
 
 - **Chrome用**
-    - **開発環境向け**: `npm run build:chrome:dev` (ソースマップあり)
+    - **開発環境向け**: `npm run build:chrome:prod:sourcemap` (ソースマップあり)
     - **本番環境向け**: `npm run build:chrome:prod` (ソースマップなし)
 - **Firefox用**
-    - **開発環境向け**: `npm run build:firefox:dev` (ソースマップあり)
+    - **開発環境向け**: `npm run build:firefox:prod:sourcemap` (ソースマップあり)
     - **本番環境向け**: `npm run build:firefox:prod` (ソースマップなし)
 
 > [!NOTE]

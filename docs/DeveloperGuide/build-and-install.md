@@ -42,10 +42,10 @@ For efficient development, you can use watch mode. This will automatically rebui
 Use these commands to create a production-ready build or to perform a single manual build for testing.
 
 - **for Chrome**
-    - **Development**: `npm run build:chrome:dev` (with source maps)
+    - **Development**: `npm run build:chrome:prod:sourcemap` (with source maps)
     - **Production**: `npm run build:chrome:prod` (non source maps)
 - **for Firefox**
-    - **Development**: `npm run build:firefox:dev` (with source maps)
+    - **Development**: `npm run build:firefox:prod:sourcemap` (with source maps)
     - **Production**: `npm run build:firefox:prod` (non source maps)
 
 > [!NOTE]
