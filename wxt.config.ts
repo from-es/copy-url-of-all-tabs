@@ -1,13 +1,22 @@
-import { defineConfig, UserManifest }         from "wxt";
-import { type ConfigEnv, type WxtViteConfig } from "wxt";
-import { manifest }                           from "./src/manifest";
+import { defineConfig, UserManifest }    from "wxt";
+import type { ConfigEnv, WxtViteConfig } from "wxt";
+import { manifest }                      from "./src/manifest";
 
+type GetViteConfig = (env: ConfigEnv) => WxtViteConfig;
+type GetManifest   = (env: ConfigEnv) => UserManifest;
 
-const getViteConfig: (env: ConfigEnv) => WxtViteConfig | Promise<WxtViteConfig> = (env) => {
-	// console.debug("Debug: env:", env);
-
-	return {
+/**
+ * Generates the Vite configuration based on the environment.
+ *
+ * @param   {ConfigEnv}     env - The configuration environment provided by WXT.
+ * @returns {WxtViteConfig}       The generated Vite configuration.
+ *
+ * @see {@link https://wxt.dev/api/config.html#vite|Interface: InlineConfig, Vite - WXT}
+ */
+const getViteConfig: GetViteConfig = (env: ConfigEnv): WxtViteConfig => {
+	const viteConfig: WxtViteConfig = {
 		build: {
+			// Add, Source Map
 			sourcemap: env.mode === "sourcemap",
 
 			/**
@@ -25,29 +34,45 @@ const getViteConfig: (env: ConfigEnv) => WxtViteConfig | Promise<WxtViteConfig> 
 			modulePreload: false
 		}
 	};
+
+	// console.debug("Debug, [wxt.config.ts] Generated Vite Config:", { env, viteConfig });
+
+	return viteConfig;
 };
-const getManifest = (env: ConfigEnv): UserManifest => {
-	const obj: UserManifest = structuredClone(manifest); // Create a deep copy to avoid modifying the original manifest
-	const browser           = env.browser;
+
+/**
+ * Generates the manifest based on the environment.
+ *
+ * @param   {ConfigEnv}    env - The configuration environment provided by WXT.
+ * @returns {UserManifest}       The generated manifest.
+ *
+ * @see {@link https://wxt.dev/api/config.html#manifest|Interface: InlineConfig, Manifest - WXT}
+ */
+const getManifest: GetManifest = (env: ConfigEnv): UserManifest => {
+	const { browser }      = env;
+	const mf: UserManifest = structuredClone(manifest);  // Create a deep copy to avoid modifying the original manifest
 
 	switch (browser) {
 		case "chrome":
-			delete obj.browser_specific_settings;
+			delete mf.browser_specific_settings;
 			break;
 		case "firefox":
-			delete obj.minimum_chrome_version;
+			delete mf.minimum_chrome_version;
 			break;
 		default:
 			break;
 	}
 
-	// console.debug("Debug: [wxt.config.ts] Generated manifest:", { browser, manifest: obj });
+	// console.debug("Debug, [wxt.config.ts] Generated Manifest:", { env, manifest: JSON.stringify(mf, null, 2) });
 
-	return obj;
+	return mf;
 };
 
-
-// See https://wxt.dev/api/config.html
+/**
+ * Defines the WXT configuration.
+ *
+ * @see {@link https://wxt.dev/api/config.html|Interface: InlineConfig - WXT}
+ */
 export default defineConfig({
 	srcDir        : "src",
 	publicDir     : "src/public",
