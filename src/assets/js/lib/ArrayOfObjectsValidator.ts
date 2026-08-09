@@ -2,8 +2,6 @@
  * Utility to validate objects in an array using v8n schemas.
  *
  * @file
- * @author       From E
- * @lastModified 2026-03-23
  */
 
 // Import NPM Package
@@ -260,6 +258,10 @@ export class ArrayOfObjectsValidator {
 		err.violations.forEach((violation) => {
 			if (violation.rule?.name === "schema" && violation.param && typeof violation.param === "object") {
 				for (const key in violation.param) {
+					if (!Object.hasOwn(violation.param, key)) {
+						continue;
+					}
+
 					const nestedError      = violation.param[key];
 					const nestedViolations = this.#extractViolations(nestedError);
 
