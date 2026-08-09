@@ -17,6 +17,13 @@ import { CompareVersions } from "@/assets/js/lib/CompareVersions";
 import { TestRunner, type TestCase } from "../shared/support/TestRunner";
 import { type IntentionalAnyForValidation } from "../shared/types";
 
+/**
+ * Extended TestCase type for CompareVersions tests, allowing optional comparison operator specification (`op`).
+ */
+interface CompareVersionsTestCase extends TestCase {
+	readonly op?: "gt" | "gte" | "lt" | "lte" | "eq";
+}
+
 // =============================================================================
 // 1. Definition of test data
 // =============================================================================
@@ -51,7 +58,11 @@ const testData = {
 		{ name: "should handle coerce v prefix", input: [ "v1.0.0", "1.0.0" ], expected: true },
 		{ name: "should handle coerce partial versions", input: [ "1.0", "1.0.0" ], expected: true },
 		{ name: "should handle coerce number input", input: [ 2, 2.0 ], expected: true },
-		{ name: "should handle comparison between number and string", input: [ 2, "2.0.0" ], expected: true }
+		{ name: "should handle comparison between number and string", input: [ 2, "2.0.0" ], expected: true },
+		{ name: "should handle coerce v prefix with gt", input: [ "v2.0.0", "1.9.9" ], op: "gt", expected: true },
+		{ name: "should handle coerce partial version with lt", input: [ "1.0", "1.0.1" ], op: "lt", expected: true },
+		{ name: "should handle coerce number input with gte", input: [ 3, "2.9.9" ], op: "gte", expected: true },
+		{ name: "should handle coerce v prefix with lte", input: [ "v1.0.0", "1.0.0" ], op: "lte", expected: true }
 	],
 	error: [
 		{ name: "should throw error if input1 is null", input: [ null, "1.0.0" ] },
@@ -59,7 +70,7 @@ const testData = {
 		{ name: "should throw error if input is an object", input: [ {}, "1.0.0" ] },
 		{ name: "should throw error for completely invalid string", input: [ "invalid", "1.0.0" ] }
 	]
-} as const satisfies Record<string, readonly TestCase[]>;
+} as const satisfies Record<string, readonly CompareVersionsTestCase[]>;
 
 // =============================================================================
 // 2. Orchestration
@@ -101,8 +112,9 @@ describe("CompareVersions (lib)", () => {
 	});
 
 	describe("coercion features", () => {
-		TestRunner.success(testData.coercion, null, (input) => {
-			return CompareVersions.eq(input[0] as IntentionalAnyForValidation, input[1] as IntentionalAnyForValidation);
+		TestRunner.success(testData.coercion, null, (input, _ctx, caseData: IntentionalAnyForValidation) => {
+			const op = caseData.op ?? "eq";
+			return CompareVersions[op as "eq"](input[0] as IntentionalAnyForValidation, input[1] as IntentionalAnyForValidation);
 		});
 	});
 
