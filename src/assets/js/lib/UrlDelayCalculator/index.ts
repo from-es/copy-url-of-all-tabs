@@ -3,7 +3,7 @@
  *
  * @file
  * @author       From E
- * @lastModified 2026-03-29
+ * @lastModified 2026-08-09
  */
 
 // Import Object
@@ -103,6 +103,14 @@ class UrlDelayCalculator {
 		return customRules.map(
 			(rule) => {
 				if (rule.pattern instanceof RegExp) {
+					const flags = rule.pattern.flags.replace(/[gy]/g, "");
+
+					if (rule.pattern.flags !== flags) {
+						console.warn("WARN(tab): RegExp with 'g' or 'y' flag passed as pattern in custom delay rule. These flags are removed to prevent lastIndex side-effects.", { rule });
+
+						return { ...rule, compiledPattern: new RegExp(rule.pattern.source, flags) };
+					}
+
 					return { ...rule, compiledPattern: rule.pattern };
 				}
 
