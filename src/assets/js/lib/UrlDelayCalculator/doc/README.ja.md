@@ -185,6 +185,30 @@ const invalidRules: UrlDelayRule[] = [
 const results = UrlDelayCalculator.calculateDelays(urls, 250, invalidRules);
 ```
 
+### RegExp パターンの使用制限
+
+> **注意:** `pattern` に `RegExp` オブジェクトを渡す場合、`g`（グローバル）または `y`（スティッキー）フラグを**使用しないでください**。
+
+`g` または `y` フラグを持つ `RegExp` を使用すると、JavaScript の `RegExp.prototype.test()` は呼び出しのたびに `lastIndex` プロパティを更新します。このライブラリは同じコンパイル済み `RegExp` インスタンスを複数のURLに対して再利用するため、ステートフルな `lastIndex` によって**交互マッチ問題**が発生します。同一のURLへのマッチが、呼び出しごとに成功と失敗を繰り返す原因となります。
+
+**誤った使い方（交互マッチ失敗が発生する）:**
+
+```typescript
+const rules: UrlDelayRule[] = [
+  { pattern: /special-site\.com/g, delay: 1000 } // ❌ 'g' フラグは使用不可
+];
+```
+
+**正しい使い方:**
+
+```typescript
+const rules: UrlDelayRule[] = [
+  { pattern: /special-site\.com/, delay: 1000 } // ✅ ステートフルなフラグを使用しない
+];
+```
+
+`g` または `y` フラグを持つ `RegExp` が渡された場合、ライブラリは自動的にそれらのフラグを除去し、実行時に `console.warn` を出力します。ただし、この自動修正に依存することは推奨しません。常にフラグなしの `RegExp` オブジェクトを明示的に渡してください。
+
 ## ライセンス
 
 このプロジェクトは [MIT License](../../../../../../LICENSE.md) の下で公開されています。

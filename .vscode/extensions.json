@@ -1,3 +1,7 @@
 {
-	"recommendations": [ "dbaeumer.vscode-eslint", "svelte.svelte-vscode" ]
+	"recommendations": [
+		"dbaeumer.vscode-eslint",
+		"svelte.svelte-vscode",
+		"editorconfig.editorconfig"
+	]
 }

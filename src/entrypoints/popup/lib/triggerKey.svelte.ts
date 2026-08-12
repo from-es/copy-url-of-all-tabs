@@ -3,7 +3,7 @@
  * Bridges the KeyboardStateManager class with Svelte's reactivity system.
  *
  * @file
- * @lastModified 2026-05-27
+ * @lastModified 2026-08-12
  */
 
 // WXT provided cross-browser compatible API and Types.
@@ -106,7 +106,7 @@ function buildButtonLabelText(label: { Copy: string[], Paste: string[] }): { Cop
 			return null;
 		}
 		if (tags.length === 1) {
-			return tags[0];
+			return tags[0] ?? null;
 		}
 
 		return tags
@@ -203,8 +203,6 @@ class ReactiveKeyboardStateManager {
  * Singleton instance of the reactive keyboard state manager.
  */
 const keyboard = new ReactiveKeyboardStateManager();
-
-
 
 
 

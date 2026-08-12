@@ -54,7 +54,7 @@ Note: This set is modified in place. If using a reactivity system, you should wr
 Sets the scope of keys to be tracked.
 
 - **`keys: string[]`**: An array of key identifiers (e.g., `"alt"`, `"shift"`, `"a"`, `"control"`).
-- **Behavior**: 
+- **Behavior**:
     - Unbinds any previously registered handlers.
     - Normalizes keys to lowercase and removes duplicates.
     - Registers internal handlers with `hotkeys-js` for the specified keys.
@@ -63,7 +63,7 @@ Sets the scope of keys to be tracked.
 
 Synchronizes the current physical key states into the `status` set.
 
-- **Behavior**: 
+- **Behavior**:
     - Iterates through all tracked keys and checks their current state via `hotkeys-js`.
     - Adds pressed keys to the `status` set and removes released keys.
     - Logs debug information to the console when keys are pressed or released.

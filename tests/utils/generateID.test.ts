@@ -46,22 +46,22 @@ const testData = {
 		{ name: "should generate an ID of the specified length (16 characters)", input: [ 16 ], expected: 16 },
 		{
 			name: "should consist only of numbers when only 'number' is specified",
-			input: [ 10, { number: true, alphabet: { uppercase: false, lowercase: false }, symbol: false } ],
+			input: [ 10, { number: { enable: true }, alphabet: { uppercase: { enable: false }, lowercase: { enable: false } }, symbol: { enable: false } } ],
 			expected: /^[0-9]{10}$/
 		},
 		{
 			name: "should consist only of uppercase alphabets when only 'uppercase' is specified",
-			input: [ 10, { number: false, alphabet: { uppercase: true, lowercase: false }, symbol: false } ],
+			input: [ 10, { number: { enable: false }, alphabet: { uppercase: { enable: true }, lowercase: { enable: false } }, symbol: { enable: false } } ],
 			expected: /^[A-Z]{10}$/
 		},
 		{
 			name: "should consist only of lowercase alphabets when only 'lowercase' is specified",
-			input: [ 10, { number: false, alphabet: { uppercase: false, lowercase: true }, symbol: false } ],
+			input: [ 10, { number: { enable: false }, alphabet: { uppercase: { enable: false }, lowercase: { enable: true } }, symbol: { enable: false } } ],
 			expected: /^[a-z]{10}$/
 		},
 		{
 			name: "should consist only of symbols when only 'symbol' is specified",
-			input: [ 10, { number: false, alphabet: { uppercase: false, lowercase: false }, symbol: true } ],
+			input: [ 10, { number: { enable: false }, alphabet: { uppercase: { enable: false }, lowercase: { enable: false } }, symbol: { enable: true } } ],
 			expected: /^[`~!@#$%^&*()_+\-={}[\]|:;"'<>,.?/]{10}$/
 		}
 	],
@@ -70,12 +70,12 @@ const testData = {
 		{ name: "should throw TypeError when a string is passed as length", input: [ "8" as IntentionalAnyForValidation ], expected: TypeError },
 		{ name: "should throw RangeError when length is 0 or less", input: [ 0 ], expected: RangeError },
 		{ name: "should throw RangeError when length is a negative number", input: [ -1 ], expected: RangeError },
-		{ name: "should throw TypeError when options are empty (all character types are false)", input: [ 8, { number: false } ], expected: TypeError },
+		{ name: "should throw TypeError when options are empty (all character types are false)", input: [ 8, { number: { enable: false } } ], expected: TypeError },
 		{ name: "should throw TypeError when options are not an object", input: [ 8, "invalid" as IntentionalAnyForValidation ], expected: TypeError },
-		{ name: "should throw TypeError when character.number is not a boolean", input: [ 8, { number: "true" as IntentionalAnyForValidation } ], expected: TypeError },
-		{ name: "should throw TypeError when character.alphabet.uppercase is not a boolean", input: [ 8, { alphabet: { uppercase: "true" as IntentionalAnyForValidation } } ], expected: TypeError },
-		{ name: "should throw TypeError when character.alphabet.lowercase is not a boolean", input: [ 8, { alphabet: { lowercase: "true" as IntentionalAnyForValidation } } ], expected: TypeError },
-		{ name: "should throw TypeError when character.symbol is not a boolean", input: [ 8, { symbol: "true" as IntentionalAnyForValidation } ], expected: TypeError }
+		{ name: "should throw TypeError when character.number.enable is not a boolean", input: [ 8, { number: { enable: "true" as IntentionalAnyForValidation } } ], expected: TypeError },
+		{ name: "should throw TypeError when character.alphabet.uppercase.enable is not a boolean", input: [ 8, { alphabet: { uppercase: { enable: "true" as IntentionalAnyForValidation } } } ], expected: TypeError },
+		{ name: "should throw TypeError when character.alphabet.lowercase.enable is not a boolean", input: [ 8, { alphabet: { lowercase: "true" as IntentionalAnyForValidation } } ], expected: TypeError },
+		{ name: "should throw TypeError when character.symbol.enable is not a boolean", input: [ 8, { symbol: { enable: "true" as IntentionalAnyForValidation } } ], expected: TypeError }
 	]
 } as const satisfies Record<string, readonly TestCase[]>;
 

@@ -3,7 +3,7 @@
  *
  * @file
  * @author       From E
- * @lastModified 2026-04-04
+ * @lastModified 2026-08-12
  */
 
 // Import NPM Package
@@ -55,7 +55,9 @@ export function sortable(options: SortableOptions): Attachment {
 
 		const reorder = (list: object[], oldIndex: number, newIndex: number) => {
 			const [ item ] = list.splice(oldIndex, 1);
-			list.splice(newIndex, 0, item);
+			if (item !== undefined) {
+				list.splice(newIndex, 0, item);
+			}
 		};
 		const debouncedOnSort = debounce(
 			() => {

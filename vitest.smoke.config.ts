@@ -1,6 +1,5 @@
 import { defineConfig } from "vitest/config";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import tsconfigPaths from "vite-tsconfig-paths";
 
 /**
  * Vitest configuration for smoke tests only.
@@ -9,11 +8,11 @@ import tsconfigPaths from "vite-tsconfig-paths";
  */
 export default defineConfig({
 	plugins: [
-		svelte({ hot: !process.env.VITEST }),
-		tsconfigPaths(),
+		svelte(),
 	],
 	resolve: {
 		conditions: [ "browser" ],
+		tsconfigPaths: true,
 	},
 	test: {
 		globals: true,

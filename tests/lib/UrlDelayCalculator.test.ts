@@ -108,6 +108,18 @@ const testData = {
 				{ url: "http://x.com/a", delay: { individual: 0, cumulative: 0 } },
 				{ url: "http://x.com/b", delay: { individual: 500, cumulative: 500 } }
 			]
+		},
+		{
+			name: "should correctly match using a RegExp pattern",
+			input: {
+				urls: [ "http://example.com/page" ],
+				defaultDelay: 100,
+				applyFrom: 1,
+				customRules: [ { pattern: /example\.com/, delay: 300 } ]
+			},
+			expected: [
+				{ url: "http://example.com/page", delay: { individual: 300, cumulative: 300 } }
+			]
 		}
 	],
 	error: [
@@ -155,7 +167,21 @@ describe("UrlDelayCalculator", () => {
 			const result = UrlDelayCalculator.calculate([ "http://example.com" ], 100, rules as IntentionalAnyForValidation);
 
 			expect(warnSpy).toHaveBeenCalled();
-			expect(result[0].delay.individual).toBe(0); // 0 as the first item, not the default delay (100)
+			expect(result[0]!.delay.individual).toBe(0); // 0 as the first item, not the default delay (100)
+		});
+
+		it("should warn and strip 'g' or 'y' flag from RegExp pattern to prevent lastIndex side-effects", () => {
+			const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+			const rules = [ { pattern: /example\.com/gy, delay: 300 } ];
+			const result = UrlDelayCalculator.calculate(
+				[ "http://example.com/1", "http://example.com/2" ],
+				100,
+				rules as IntentionalAnyForValidation
+			);
+
+			expect(warnSpy).toHaveBeenCalled();
+			expect(result[0]!.delay.individual).toBe(300);
+			expect(result[1]!.delay.individual).toBe(300);
 		});
 	});
 });

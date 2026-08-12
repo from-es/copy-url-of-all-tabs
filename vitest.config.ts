@@ -1,18 +1,16 @@
 import { defineConfig, configDefaults } from "vitest/config";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
 	plugins: [
-		// Vitest実行中はSvelteのホットモジュールリプレースメント(HMR)を無効化し、テストの安定性を確保します。
-		svelte({ hot: !process.env.VITEST }),
-		tsconfigPaths(),
+		svelte(),
 	],
 	// `resolve.conditions` をトップレベルに設定します。
 	// これにより、Vitestが内部的に利用するViteのモジュール解決全体で、`package.json`の`browser`フィールドが優先的に参照されるようになります。
 	// Svelteコンポーネントのテスト時に`onMount`などのライフサイクル関数がサーバーサイドと誤認されてエラーになることを防ぎます。
 	resolve: {
 		conditions: [ "browser" ],
+		tsconfigPaths: true,
 	},
 	test: {
 		// `describe`, `it`, `expect` などを各テストファイルでimportせずにグローバルに利用可能にします。

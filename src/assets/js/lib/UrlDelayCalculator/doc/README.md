@@ -185,6 +185,30 @@ const invalidRules: UrlDelayRule[] = [
 const results = UrlDelayCalculator.calculateDelays(urls, 250, invalidRules);
 ```
 
+### RegExp Pattern Restrictions
+
+> **Warning:** Do **not** use the `g` (global) or `y` (sticky) flags when passing a `RegExp` object as a `pattern`.
+
+When a `RegExp` with the `g` or `y` flag is used, JavaScript's `RegExp.prototype.test()` updates the `lastIndex` property on every call. Because this library reuses the same compiled `RegExp` instance across multiple URLs, the stateful `lastIndex` causes an **alternating-match problem** — the same URL will alternately match and fail to match on successive calls.
+
+**Incorrect usage (causes alternating-match failures):**
+
+```typescript
+const rules: UrlDelayRule[] = [
+  { pattern: /special-site\.com/g, delay: 1000 } // ❌ 'g' flag must not be used
+];
+```
+
+**Correct usage:**
+
+```typescript
+const rules: UrlDelayRule[] = [
+  { pattern: /special-site\.com/, delay: 1000 } // ✅ No stateful flags
+];
+```
+
+If a `RegExp` with the `g` or `y` flag is provided, the library will automatically strip those flags and emit a `console.warn` at runtime. However, relying on this automatic correction is discouraged — always pass flag-free `RegExp` objects explicitly.
+
 ## License
 
 This project is licensed under the [MIT License](../../../../../../LICENSE.md).

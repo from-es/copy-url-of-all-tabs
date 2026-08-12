@@ -3,7 +3,7 @@
 	 * Main Svelte component for the popup menu.
 	 *
 	 * @file
-	 * @lastModified 2026-05-04
+	 * @lastModified 2026-08-12
 	 */
 
 	// WXT provided cross-browser compatible API.
@@ -116,24 +116,28 @@
 
 		// Post-processing for "paste" action
 		if (action === "paste" && result && result.judgment && Array.isArray(result.urlList) && result.urlList?.length > 0) {
-			const urlList          = result.urlList;
-			const extensionMessage = {
-				action : status.define.Messaging.OpenURLs,
-				address: {
-					from: "popup.js",
-					to  : "background.js"
-				},
-				status: {
-					config: status.config,
-					define: status.define
-				},
-				argument: {
-					urlList: urlList,
-					option : config
-				}
-			};
+			const urlList = result.urlList;
+			const action  = status.define.Messaging.OpenURLs;
 
-			openURLs(extensionMessage);
+			if (action) {
+				const extensionMessage = {
+					action,
+					address: {
+						from: "popup.js",
+						to  : "background.js"
+					},
+					status: {
+						config: status.config,
+						define: status.define
+					},
+					argument: {
+						urlList: urlList,
+						option : config
+					}
+				};
+
+				openURLs(extensionMessage);
+			}
 		}
 
 		// Display message

@@ -3,7 +3,7 @@
  *
  * @file
  * @author       From E
- * @lastModified 2026-03-23
+ * @lastModified 2026-08-11
  *
  * @dependency lodash-es (https://www.npmjs.com/package/lodash-es)
  *
@@ -15,11 +15,15 @@
 // Import NPM Package
 import { cloneDeep } from "lodash-es";
 
-// Import Types
+// Import Module: Importing values
 import {
-	ConsoleManagerOptions,
 	LOG_LEVELS,
 	METHOD_TO_LEVEL,
+} from "./types";
+
+// Import Types
+import type {
+	ConsoleManagerOptions,
 	ConsoleMethod,
 	GroupConsoleMethod,
 	TimeCoordinate,

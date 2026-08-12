@@ -2,11 +2,12 @@
  * Functions for managing custom tab opening delay settings.
  *
  * @file
- * @lastModified 2026-03-24
+ * @lastModified 2026-08-09
  */
 
 // Import Module
-import { define } from "@/assets/js/define";
+import { define }         from "@/assets/js/define";
+import { generateUUIDv4 } from "@/assets/js/utils/generateUUIDv4";
 
 // Import Types
 import type { CustomDelayInfo } from "@/assets/js/define/types";
@@ -21,8 +22,8 @@ import type { CustomDelayInfo } from "@/assets/js/define/types";
  */
 function addRowForCustomDelay(list: CustomDelayInfo[]): void {
 	(list).push({
-		id     : crypto.randomUUID(), // Always assign a unique ID to the new row.
-		enable : true,                // Enabled by default when newly created.
+		id     : generateUUIDv4(),  // Always assign a unique ID to the new row.
+		enable : true,              // Enabled by default when newly created.
 		pattern: "",
 		count  : define.TabOpenCustomDelayApplyFrom,
 		delay  : define.TabOpenCustomDelayValue,

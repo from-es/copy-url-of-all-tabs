@@ -3,7 +3,7 @@
  *
  * @file
  * @author       From E
- * @lastModified 2026-04-03
+ * @lastModified 2026-08-12
  *
  * @dependency SetTimeoutHandle (@/assets/js/types)
  * @dependency Popover API (https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)
@@ -352,7 +352,10 @@ class PopoverMessage {
 			// to determine the vertical offset for the current message.
 			let offset = 0;
 			for (let i = 0; i < index; i++) {
-				offset += (array[i].clientHeight) + margin;
+				const el = array[i];
+				if (el) {
+					offset += el.clientHeight + margin;
+				}
 			}
 
 			popover.style.translate = `0px ${offset}px`;
@@ -370,7 +373,10 @@ class PopoverMessage {
 		if (popovers.length > this.#default.message.max) {
 			console.debug("DEBUG(ui): PopoverMessage.limitPopoverMessage: removing oldest popover");
 
-			this.#removePopoverElement(popovers[0]);
+			const oldest = popovers[0];
+			if (oldest) {
+				this.#removePopoverElement(oldest);
+			}
 		}
 	}
 
