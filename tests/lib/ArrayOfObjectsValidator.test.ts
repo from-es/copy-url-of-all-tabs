@@ -228,14 +228,14 @@ describe("ArrayOfObjectsValidator", () => {
 				property: undefined
 			};
 			const violations = validator.test_extractViolations(mockError);
-			expect(violations[0].field).toBe("schema_validation_failed");
+			expect(violations[0]!.field).toBe("schema_validation_failed");
 
 			const mockError2 = {
 				rule: { name: "other" },
 				property: undefined
 			};
 			const violations2 = validator.test_extractViolations(mockError2);
-			expect(violations2[0].field).toBe("unspecified_property");
+			expect(violations2[0]!.field).toBe("unspecified_property");
 		});
 
 		it("should return an empty array if an invalid error object is passed", () => {
