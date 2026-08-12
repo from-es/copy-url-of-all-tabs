@@ -23,6 +23,35 @@ import type { Status } from "@/assets/js/types";
 
 
 
+type MessageOption = Parameters<typeof PopoverMessage.create>[0];
+
+/**
+ * Safely clones a message template and displays it via PopoverMessage.
+ * Avoids non-null assertions by validating the cloned message object.
+ *
+ * @param {MessageOption | undefined} template - Message template object.
+ * @param {string[]}                  details  - Optional message detail lines to append.
+ */
+function showPopoverNotification(template: MessageOption | undefined, details?: string[]): void {
+	if (!template) {
+		console.warn("WARN(ui): showPopoverNotification: message template is undefined");
+		return;
+	}
+
+	const cloned = cloneObject(template);
+	if (!cloned) {
+		console.warn("WARN(ui): showPopoverNotification: failed to clone message template");
+		return;
+	}
+
+	if (details && details.length > 0) {
+		const currentMessage = Array.isArray(cloned.message) ? cloned.message : [ cloned.message ];
+		cloned.message       = [ ...currentMessage, ...details ];
+	}
+
+	PopoverMessage.create(cloned);
+}
+
 /**
  * Click event for the Save Settings button. Validates input values and saves to storage if no issues are found.
  *
@@ -55,7 +84,7 @@ async function eventSettingSave(status: Status): Promise<void> {
 			status.config = currentConfig;
 			reInitialize(status);
 
-			PopoverMessage.create(status.define.Message.Setting_OnClick_SaveButton_Success);
+			showPopoverNotification(status.define.Message.Setting_OnClick_SaveButton_Success);
 			console.info("INFO(storage): Success: save configuration", { config: currentConfig });
 		} else {
 			// Convert object keys with differences to display names
@@ -64,23 +93,14 @@ async function eventSettingSave(status: Status): Promise<void> {
 				return displayNameMap[String(key)] ?? String(key);
 			}).join(", ");
 
-			const message = cloneObject(status.define.Message.Setting_AutoCorrect);
-			message.message.push(displayNames);
-
-			// Notify user of the settings where differences occurred
-			PopoverMessage.create(message);
+			showPopoverNotification(status.define.Message.Setting_AutoCorrect, [ displayNames ]);
 
 			console.warn("WARN(config): save cancelled, invalid values auto-corrected", { correctedKeys: diffKeys });
 		}
 	} catch (error) {
-		const message = cloneObject(status.define.Message.Setting_UnexpectedError);
+		const details = (error instanceof Error && error?.message) ? [ error.message ] : undefined;
 
-		if (error instanceof Error && error?.message) {
-			message.message.push(error.message);
-		}
-
-		// Add error message
-		PopoverMessage.create(message);
+		showPopoverNotification(status.define.Message.Setting_UnexpectedError, details);
 
 		console.error("ERROR(storage): Exception: unexpected error during save process", { error });
 	}
@@ -106,7 +126,7 @@ async function eventSettingReset(status: Status, element: HTMLElement): Promise<
 	reInitialize(status);
 
 	// Show UI message
-	PopoverMessage.create(status.define.Message.Setting_OnClick_ResetButton);
+	showPopoverNotification(status.define.Message.Setting_OnClick_ResetButton);
 
 	console.info("INFO(config): Success: reset configuration", { config: status.config });
 }
