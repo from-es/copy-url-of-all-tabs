@@ -58,9 +58,9 @@
 	<h2>Documents</h2>
 
 	<p>For detailed documentation on this extension, please refer to
-		the <a href={ status.define.Information.document.default.url } title={ status.define.Information.document.default.title } target="_blank" rel="noopener noreferrer">{ status.define.Information.document.default.title }</a>
+		the <a href={ status.define.Information.document.default?.url } title={ status.define.Information.document.default?.title } target="_blank" rel="noopener noreferrer">{ status.define.Information.document.default?.title }</a>
 		 or
-		the <a href={ status.define.Information.document.ja.url } title={ status.define.Information.document.ja.title } target="_blank" rel="noopener noreferrer">{ status.define.Information.document.ja.title }</a>.</p>
+		the <a href={ status.define.Information.document.ja?.url } title={ status.define.Information.document.ja?.title } target="_blank" rel="noopener noreferrer">{ status.define.Information.document.ja?.title }</a>.</p>
 
 	<h2>Support</h2>
 
