@@ -3,7 +3,7 @@
  *
  * @file
  * @author       From E
- * @lastModified 2026-06-05
+ * @lastModified 2026-08-12
  *
  * @dependency bowser (https://github.com/bowser-js/bowser)
  */
@@ -12,7 +12,7 @@
 import Bowser from "bowser";
 
 // Import Types
-import type { UserAgentParserPlugin, UserAgentParserPluginParseData } from "../types";
+import type { UserAgentParserPlugin as UserAgentParserPluginType, UserAgentParserPluginParseData } from "../types";
 
 
 
@@ -22,7 +22,7 @@ import type { UserAgentParserPlugin, UserAgentParserPluginParseData } from "../t
  *
  * @dependency bowser (https://github.com/bowser-js/bowser)
  */
-const UserAgentParserPlugin: UserAgentParserPlugin = {
+const UserAgentParserPlugin: UserAgentParserPluginType = {
 	information: {
 		name        : "UserAgent parser plugin using bowser",
 		useLibrary  : "bowser",

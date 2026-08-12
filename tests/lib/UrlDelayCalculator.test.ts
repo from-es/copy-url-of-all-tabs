@@ -167,7 +167,7 @@ describe("UrlDelayCalculator", () => {
 			const result = UrlDelayCalculator.calculate([ "http://example.com" ], 100, rules as IntentionalAnyForValidation);
 
 			expect(warnSpy).toHaveBeenCalled();
-			expect(result[0].delay.individual).toBe(0); // 0 as the first item, not the default delay (100)
+			expect(result[0]!.delay.individual).toBe(0); // 0 as the first item, not the default delay (100)
 		});
 
 		it("should warn and strip 'g' or 'y' flag from RegExp pattern to prevent lastIndex side-effects", () => {
@@ -180,8 +180,8 @@ describe("UrlDelayCalculator", () => {
 			);
 
 			expect(warnSpy).toHaveBeenCalled();
-			expect(result[0].delay.individual).toBe(300);
-			expect(result[1].delay.individual).toBe(300);
+			expect(result[0]!.delay.individual).toBe(300);
+			expect(result[1]!.delay.individual).toBe(300);
 		});
 	});
 });

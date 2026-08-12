@@ -2,7 +2,7 @@
  * Type definitions for the popup entrypoint.
  *
  * @file
- * @lastModified 2026-04-04
+ * @lastModified 2026-08-12
  */
 
 /**
@@ -72,7 +72,7 @@ type EventActionPasteResult = ConcreteResult & {
 
 
 
-export {
+export type {
 	Action,
 	EventOnClickActionResult,
 	EventActionCopyResult,

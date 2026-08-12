@@ -2,7 +2,7 @@
  * Manages dynamically changing content on the options screen.
  *
  * @file
- * @lastModified 2026-04-08
+ * @lastModified 2026-08-12
  */
 
 // WXT provided cross-browser compatible API.
@@ -79,7 +79,7 @@ export class DynamicContent {
 		const browserType = this.getBrowserType();
 
 		if (browserType && Object.hasOwn(storeInfos, browserType)) {
-			return storeInfos[browserType];
+			return storeInfos[browserType] ?? null;
 		}
 
 		return null;

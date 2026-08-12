@@ -254,7 +254,7 @@ async function initializeConfig(config: Config | null, save: boolean = true): Pr
 			const keyname     = _define.Storage.keyname;
 
 			if (storageData && Object.hasOwn(storageData, keyname)) {
-				loadedConfig = storageData[keyname];
+				loadedConfig = storageData[keyname] ?? null;
 			}
 		} catch (error) {
 			console.error("ERROR(config): Failure: load config from storage, proceeding with default", { error });

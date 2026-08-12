@@ -2,7 +2,7 @@
  * Searches all style sheets in the document and returns the first CSS rule that matches the specified CSS selector.
  *
  * @file
- * @lastModified 2026-04-18
+ * @lastModified 2026-08-12
  */
 
 /**
@@ -17,20 +17,25 @@ function findRuleInStyleSheets(selector: string): CSSRule | null {
 
 	for (let i = 0; i < sheets.length; i++) {
 		try {
+			const sheet = sheets[i];
+			if (!sheet) {
+				continue;
+			}
+
 			// Accessing cssRules may throw SecurityError if the stylesheet is cross-origin
-			const rules = sheets[i].cssRules;
+			const rules = sheet.cssRules;
 
 			for (let j = 0; j < rules.length; j++) {
 				const rule = rules[j];
 				// Check if the selector matches (considering it as a CSSStyleRule)
 				if (selector === (rule as CSSStyleRule).selectorText) {
-					return rule;
+					return rule ?? null;
 				}
 			}
 		} catch (error) {
 			// Catch CORS restriction errors (SecurityError) and skip the stylesheet
 			console.debug("DEBUG(dom): Skipping stylesheet due to access restriction (CORS/SecurityError)", {
-				href: sheets[i].href,
+				href: sheets[i]?.href,
 				error
 			});
 			continue;

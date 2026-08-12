@@ -3,7 +3,7 @@
  *
  * @file
  * @author       From E
- * @lastModified 2026-08-09
+ * @lastModified 2026-08-12
  */
 
 // Import Object
@@ -156,10 +156,11 @@ class UrlDelayCalculator {
 		const results: UrlDelayCalculationResult[] = [];
 		const ruleMatchCount                       = new Map<RegExp, number>();
 		let   cumulativeDelay                      = 0;
+		let   isFirst                              = true;
 
-		for (let i = 0; i < urls.length; i++) {
-			const url             = urls[i];
-			let   individualDelay = (i === 0) ? 0 : defaultDelay;
+		for (const url of urls) {
+			let individualDelay = isFirst ? 0 : defaultDelay;
+			isFirst = false;
 
 			for (const rule of compiledRules) {
 				if (rule.compiledPattern.test(url)) {

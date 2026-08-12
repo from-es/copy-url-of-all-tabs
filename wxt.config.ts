@@ -1,6 +1,6 @@
-import { defineConfig, UserManifest }    from "wxt";
-import type { ConfigEnv, WxtViteConfig } from "wxt";
-import { manifest }                      from "./src/manifest";
+import { defineConfig }                                from "wxt";
+import type { ConfigEnv, UserManifest, WxtViteConfig } from "wxt";
+import { manifest }                                    from "./src/manifest";
 
 type GetViteConfig = (env: ConfigEnv) => WxtViteConfig;
 type GetManifest   = (env: ConfigEnv) => UserManifest;

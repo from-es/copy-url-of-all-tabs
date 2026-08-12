@@ -110,6 +110,12 @@ async function parseChangelog(markdown: string): Promise<ChangelogEntry[]> {
 		const date            = match[2];
 		const contentMarkdown = section.replace(VERSION_HEADER_CLEANUP_PATTERN, "").trim();
 
+		if (!version || !date || !contentMarkdown) {
+			console.warn("WARN(changelog): Invalid changelog entry found, skipping", { version, date, contentMarkdown });
+
+			continue;
+		}
+
 		// Parse the content (categories and list items)
 		const rawHtml = await marked.parse(contentMarkdown, { renderer });
 

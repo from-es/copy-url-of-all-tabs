@@ -4,7 +4,7 @@
  *
  * @file
  * @author       From E
- * @lastModified 2026-08-09
+ * @lastModified 2026-08-12
  */
 
 // Import Module
@@ -430,7 +430,12 @@ function nextRandomUint32(): number {
 		crypto.getRandomValues(randomBuffer);
 	}
 
-	return randomBuffer[randomBufferOffset++];
+	const value = randomBuffer[randomBufferOffset++];
+	if (value === undefined) {
+		throw new Error("BUG: randomBuffer read out of bounds in nextRandomUint32");
+	}
+
+	return value;
 }
 
 /**

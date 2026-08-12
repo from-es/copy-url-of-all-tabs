@@ -43,81 +43,80 @@
 		await exportConfig(status, "application/json", "YYYY-MM-DD_HH-mm-ss");
 	}
 
+	type MessageOption = Parameters<typeof PopoverMessage.create>[0];
+
 	/**
-	 * Imports a configuration file, updates the application's state, and displays a status message.
+	 * Safely clones a message template and displays it via PopoverMessage.
+	 * Avoids non-null assertions by validating the cloned message object.
 	 *
-	 * @param   {Status} currentStatus - The current status object of the application, containing config and define.
-	 * @param   {string} mimetype      - The expected MIME type of the file to import.
+	 * @param {MessageOption | undefined} template - Message template object.
+	 * @param {string[]}                  details  - Optional message detail lines to append.
+	 */
+	function showPopoverNotification(template: MessageOption | undefined, details?: string[]): void {
+		if (!template) {
+			console.warn("WARN(ui): showPopoverNotification: message template is undefined");
+			return;
+		}
+
+		const cloned = cloneObject(template);
+		if (!cloned) {
+			console.warn("WARN(ui): showPopoverNotification: failed to clone message template");
+
+			return;
+		}
+
+		if (details && details.length > 0) {
+			const currentMessage = Array.isArray(cloned.message) ? cloned.message : [ cloned.message ];
+			cloned.message       = [ ...currentMessage, ...details ];
+		}
+
+		PopoverMessage.create(cloned);
+	}
+
+	/**
+	 * Imports application config from a file and updates the app status.
+	 *
+	 * @param   {Status}        currentStatus - Application state object.
+	 * @param   {MimeType}      mimetype      - The expected MIME type of the file to import.
 	 * @returns {Promise<void>}
 	 */
 	async function importConfig(currentStatus: Status, mimetype: MimeType): Promise<void> {
 		const result = await ConfigManager.importFile(mimetype);
-		let   message;
 
-		// Terminate without a message if the user cancels.
-		if (result.isUserCancel) {
-			return;
-		}
-
-		// On successful file read
-		if (result.success && typeof result.content === "string") {
+		if (result.success) {
 			try {
-				// Parse and initialize the configuration
-				/*
-				  Notes:
-				    Disable automatic saving of settings during import to maintain consistency
-				    with the user documentation's specification that "settings are not saved
-				    until the Save button is pressed."
-				*/
-				const _config    = JSON.parse(result.content);
+				const _config    = JSON.parse(result.content as string);
 				const save       = false;
 				const { config } = await initializeConfig(_config, save);
 
-				// Update status and perform post-processing
-				/*
-				  Note:
-				    Since objects are passed by reference in JavaScript, the `currentStatus`
-				    parameter holds a reference to the original `status` object (the bindable prop).
-				    Therefore, assigning a new value to `currentStatus.config` directly modifies
-				    the `status` prop, updating the component's state.
-				*/
 				currentStatus.config = config;
 				reInitialize(status);
 
-				message = currentStatus.define.Message.Setting_ImportConfig_Success;
+				showPopoverNotification(currentStatus.define.Message.Setting_ImportConfig_Success);
 			} catch (error) {
 				const err      = error as Error;
 				const template = currentStatus.define.Message.Setting_ImportConfig_Error;
-
-				message = cloneObject(template);
-				message.message.push(`Failed to process configuration: ${err.message}`);
+				const details  = [ `Failed to process configuration: ${err.message}` ];
 
 				console.error("ERROR(config): Failure: load configuration, parsing or initialization failed", { error });
 
-				// Add supplementary message if JSON.parse fails (SyntaxError)
 				if (err instanceof SyntaxError) {
-					const errorMessages = [
+					details.push(
 						"The file may be corrupted or the character encoding may not be UTF-8.",
 						"Please check the file format and encoding."
-					];
-					message.message.push(...errorMessages);
+					);
 				}
+
+				showPopoverNotification(template, details);
 			}
 		} else {
-			// On file read failure
 			const template = currentStatus.define.Message.Setting_ImportConfig_Error;
-
-			message = cloneObject(template);
-			message.message.push(result.message);
+			showPopoverNotification(template, [ result.message ]);
 		}
-
-		PopoverMessage.create(message);
 	}
 
 	/**
 	 * Exports the current application config to a JSON file and initiates a download.
-	 * This function now explicitly loads saved config from storage and will fail if it
-	 * cannot be retrieved, preventing the accidental export of unsaved UI config.
 	 *
 	 * @param   {Status}        currentStatus - The current status object of the application, containing config and define.
 	 * @param   {string}        mimetype      - The MIME type for the exported file.
@@ -137,22 +136,17 @@
 			const keyname = define.Storage.keyname;
 			const data    = await StorageManager.load<{ [key: string]: Config }>(keyname);
 
-			// StorageManager.load returns null on I/O errors
 			if (data === null) {
-				// The details of the error have already been logged to the console by StorageManager.load
 				throw new Error("Failure: an error occurred while loading config from storage in exportConfig.getSetting");
 			}
 
 			const setting = data?.[keyname];
 
-			// Config not found in storage
 			if (!setting) {
 				console.warn("WARN(storage): Failure: load configuration from storage for export");
-
 				throw new Error("Failure: could not find saved config in exportConfig.getSetting");
 			}
 
-			// Successfully retrieved
 			return setting;
 		};
 
@@ -193,34 +187,22 @@
 			const content  = JSON.stringify(setting, null, "\t");
 
 			return ConfigManager.exportFile(content, filename, mimetype);
-
 		};
 
-		let message;
-
 		try {
-			// Execute data processing.
-			const result = await performExport();
-
-			// Prepare UI message based on the result.
+			const result   = await performExport();
 			const template = result.success ? define.Message.Setting_ExportConfig_Success : define.Message.Setting_ExportConfig_Error;
-			message = cloneObject(template);
+			const details  = !result.success ? [ result.message ] : undefined;
 
-			if (!result.success) {
-				message.message.push(result.message);
-			}
+			showPopoverNotification(template, details);
 		} catch (error) {
-			// Prepare UI message for errors.
 			const err      = error as Error;
 			const template = define.Message.Setting_ExportConfig_Error;
-
-			message = cloneObject(template);
-			message.message.push(`Failed to export configuration: ${err.message}`);
+			const details  = [ `Failed to export configuration: ${err.message}` ];
 
 			console.error("ERROR(config): Failure: configuration export failed", { error: err });
+			showPopoverNotification(template, details);
 		}
-
-		PopoverMessage.create(message);
 	}
 </script>
 
