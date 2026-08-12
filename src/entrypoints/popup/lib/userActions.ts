@@ -2,7 +2,7 @@
  * User-initiated action handlers for the popup menu.
  *
  * @file
- * @lastModified 2026-04-08
+ * @lastModified 2026-08-12
  */
 
 // WXT provided cross-browser compatible API and Types.
@@ -68,9 +68,22 @@ async function eventActionPaste(action: Action, config: Config, define: Define):
 	const regexSearch     = config.Search.regex;
 	const regexUrlPattern = define.Regex.url.RFC3986LooseWithAuth;
 
-	const status   = await ClipboardManager.readText();
-	const text     = (typeof status === "string") ? status : "";
-	const rawList  = getUrlList(text, regexSearch, regexUrlPattern);
+	if (!regexUrlPattern) {
+		console.error("ERROR(config): eventActionPaste: regexUrlPattern is undefined, cannot extract URLs");
+
+		return {
+			action   : action,
+			status   : false,
+			message  : "Could not access to clipboard.",
+			judgment : false,
+			urlList  : [],
+			clipboard: { direction: "From Clipboard to Tabs", text: "" }
+		};
+	}
+
+	const status  = await ClipboardManager.readText();
+	const text    = (typeof status === "string") ? status : "";
+	const rawList = getUrlList(text, regexSearch, regexUrlPattern);
 
 	const urlList  = prepareForActionPaste(rawList, action, config, define);
 	const urlCount = (urlList && Array.isArray(urlList) && urlList?.length) ? urlList.length : null;

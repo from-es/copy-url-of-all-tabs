@@ -3,7 +3,7 @@
  *
  * @file
  * @author       From E
- * @lastModified 2026-03-23
+ * @lastModified 2026-08-12
  */
 
 const FILE_TYPE_DEFINITIONS = {
@@ -173,7 +173,12 @@ class ConfigManager {
 				const target = event.target as HTMLInputElement;
 
 				if (target.files && target.files.length > 0) {
-					resolve(target.files[0]);
+					const file = target.files[0];
+					if (file !== undefined) {
+						resolve(file);
+					} else {
+						reject(new Error("Failure: no file selected in ConfigManager.#showOpenFileDialog"));
+					}
 				} else {
 					reject(new Error("Failure: no file selected in ConfigManager.#showOpenFileDialog"));
 				}

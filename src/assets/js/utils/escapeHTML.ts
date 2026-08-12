@@ -2,7 +2,7 @@
  * Escapes HTML special characters to prevent Cross-Site Scripting (XSS).
  *
  * @file
- * @lastModified 2026-04-18
+ * @lastModified 2026-08-12
  */
 
 /**
@@ -33,5 +33,5 @@ export function escapeHTML<T>(target: T): T | string {
 		">" : "&gt;"
 	};
 
-	return target.replace(escapeRegex, (match) => escapes[match]);
+	return target.replace(escapeRegex, (match) => escapes[match] ?? match);
 }
