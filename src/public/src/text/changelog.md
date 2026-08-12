@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 - The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.27.0] - 2026-08-12
+
+### Added
+
+- Added support for generating unique IDs in non-secure contexts (e.g., extension background pages where `crypto.randomUUID` is unavailable), improving reliability across all execution environments.
+
+### Fixed
+
+- Fixed edge cases in the options page where certain settings could cause unexpected errors due to missing null checks.
+- Fixed an issue where URL delay patterns using global or sticky regex flags could accumulate state across multiple uses, potentially causing incorrect delay behavior when opening many URLs.
+- Fixed a potential security issue in internal data validation where inherited object properties could be unintentionally processed.
+- Fixed an issue where module preloading could interfere with extension startup behavior.
+
+### Security
+
+- Updated internal dependencies to address known security vulnerabilities and improve overall extension stability.
+
 ## [1.26.0] - 2026-07-04
 
 ### Changed
