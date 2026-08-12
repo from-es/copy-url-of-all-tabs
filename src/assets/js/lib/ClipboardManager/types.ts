@@ -20,7 +20,7 @@ type MimeTypeValidatorMode = "strict" | "format-only" | "custom";
 
 
 
-export {
+export type {
 	MimeTypeValidator,
 	MimeTypeValidatorMode
 };
