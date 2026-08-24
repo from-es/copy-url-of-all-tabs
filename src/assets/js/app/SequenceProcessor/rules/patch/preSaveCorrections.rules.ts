@@ -2,7 +2,7 @@
  * Sequence rule definitions for data correction before saving.
  *
  * @file
- * @lastModified 2026-06-20
+ * @lastModified 2026-08-24
  */
 
 // Import Module
@@ -21,7 +21,7 @@ import type { SequenceRule } from "@/assets/js/lib/SequenceProcessor/types";
 export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	{
 		meta: {
-			name       : "RemoveEmptyCustomDelayPattern",
+			name       : "Remove Empty Custom Delay Pattern",
 			author     : "From E",
 			authored   : "2025-12-05",
 			version    : "1.14.0",

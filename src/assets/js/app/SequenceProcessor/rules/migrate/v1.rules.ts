@@ -2,7 +2,7 @@
  * Sequence rule definitions for the v1 series of settings.
  *
  * @file
- * @lastModified 2026-07-02
+ * @lastModified 2026-08-24
  */
 
 // Import Module
@@ -25,7 +25,7 @@ import type { SequenceRule } from "@/assets/js/lib/SequenceProcessor/types";
 export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	{
 		meta: {
-			name       : "RenameFilteringEnable",
+			name       : "Rename Filtering Enable",
 			author     : "From E",
 			authored   : "2025-01-29",
 			version    : "0.7.0",
@@ -60,7 +60,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "FixFormatMimetypeTypo",
+			name       : "Fix Format Mimetype Typo",
 			author     : "From E",
 			authored   : "2025-07-11",
 			version    : "1.0.0",
@@ -94,7 +94,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddTabCustomDelayDefault",
+			name       : "Add Tab Custom Delay Default",
 			author     : "From E",
 			authored   : "2025-08-01",
 			version    : "1.0.0",
@@ -126,7 +126,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "RenameUnixtimeToTimestamp",
+			name       : "Rename Unixtime To Timestamp",
 			author     : "From E",
 			authored   : "2025-10-04",
 			version    : "1.4.0",
@@ -160,7 +160,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "RemoveLegacyCustomDelayUrl",
+			name       : "Remove Legacy Custom Delay Url",
 			author     : "From E",
 			authored   : "2025-10-07",
 			version    : "1.5.0",
@@ -213,7 +213,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddTaskControlDefault",
+			name       : "Add Task Control Default",
 			author     : "From E",
 			authored   : "2025-10-18",
 			version    : "1.8.0",
@@ -245,7 +245,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "RestructureFilteringSettings",
+			name       : "Restructure Filtering Settings",
 			author     : "From E",
 			authored   : "2025-11-01",
 			version    : "1.12.0",
@@ -297,7 +297,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddBadgeDefault",
+			name       : "Add Badge Default",
 			author     : "From E",
 			authored   : "2025-11-10",
 			version    : "1.12.0",
@@ -329,7 +329,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddEnablePropertyToCustomDelay",
+			name       : "Add Enable Property To Custom Delay",
 			author     : "From E",
 			authored   : "2026-01-16",
 			version    : "1.18.0",
@@ -372,7 +372,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddLogLevelDefault",
+			name       : "Add Log Level Default",
 			author     : "From E",
 			authored   : "2026-02-01",
 			version    : "1.20.0",
@@ -404,7 +404,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddMethodLabelDefault",
+			name       : "Add Method Label Default",
 			author     : "From E",
 			authored   : "2026-02-03",
 			version    : "1.20.0",
@@ -436,7 +436,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddCountPropertyToCustomDelay",
+			name       : "Add Count Property To Custom Delay",
 			author     : "From E",
 			authored   : "2026-05-16",
 			version    : "1.21.0",
@@ -472,7 +472,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddKeyBindingsDefault",
+			name       : "Add Key Bindings Default",
 			author     : "From E",
 			authored   : "2026-05-27",
 			version    : "1.24.0",
