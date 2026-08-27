@@ -1,7 +1,8 @@
 /**
  * SequenceProcessor Core Module Tests
  *
- * Verifies processing sequence, condition checks, error rollbacks, and cloning behavior.
+ * Verifies processing sequence, condition checks, error handling policies (abort vs continue),
+ * and cloning behavior.
  *
  * @file
  *
@@ -93,7 +94,7 @@ const testData = {
 			}
 		},
 		{
-			name: "should rollback completely on critical error",
+			name: "should rollback completely on onError: 'abort' (default)",
 			input: {
 				data: { val: 0 },
 				rules: [
@@ -106,16 +107,83 @@ const testData = {
 					},
 					{
 						meta: { name: "Fail", description: { reason: "test" } },
-						spec: { critical: true },
 						process: {
 							condition: () => true,
 							execute: () => { throw new Error("Boom"); }
 						}
 					}
-				]
+				],
+				options: { onError: "abort" }
 			},
 			expected: {
 				status: "failed",
+				val: 0,
+				isApplied: false,
+				appliedCount: 0
+			}
+		},
+		{
+			name: "should partially rollback and continue on onError: 'continue'",
+			input: {
+				data: { val: 0, extra: "init" },
+				rules: [
+					{
+						meta: { name: "Step 1", description: { reason: "test" } },
+						process: {
+							condition: () => true,
+							execute: ({ data }: { data: { val: number; extra: string } }) => {
+								data.val = 1;
+								return data;
+							}
+						}
+					},
+					{
+						meta: { name: "Step 2 Fail", description: { reason: "test" } },
+						process: {
+							condition: () => true,
+							execute: ({ data }: { data: { val: number; extra: string } }) => {
+								data.val = 999;
+								throw new Error("Temporary failure in step 2");
+							}
+						}
+					},
+					{
+						meta: { name: "Step 3", description: { reason: "test" } },
+						process: {
+							condition: () => true,
+							execute: ({ data }: { data: { val: number; extra: string } }) => {
+								data.extra = "updated";
+								return data;
+							}
+						}
+					}
+				],
+				options: { onError: "continue" }
+			},
+			expected: {
+				status: "partial_success",
+				val: 1,
+				extra: "updated",
+				isApplied: true,
+				appliedCount: 2
+			}
+		},
+		{
+			name: "should skip rule when spec.enabled is false",
+			input: {
+				data: { val: 0 },
+				rules: [
+					{
+						meta: { name: "Disabled Rule", description: { reason: "test" } },
+						spec: { enabled: false },
+						process: {
+							condition: () => true,
+							execute: ({ data }: { data: { val: number } }) => { data.val = 10; return data; }
+						}
+					}
+				]
+			},
+			expected: {
 				val: 0,
 				isApplied: false,
 				appliedCount: 0
@@ -167,30 +235,6 @@ const testData = {
 				cloneCalled: true,
 				isApplied: true
 			}
-		},
-		{
-			name: "should skip rule safely if lifecycle version comparison fails",
-			input: {
-				data: { count: 0 },
-				rules: [
-					{
-						meta: { name: "Lifecycle Rule", description: { reason: "test" } },
-						spec: { lifecycle: { introduced: "1.0.0" } },
-						process: {
-							condition: () => true,
-							execute: ({ data }: { data: { count: number } }) => {
-								data.count = 1;
-								return data;
-							}
-						}
-					}
-				],
-				context: { version: "invalid_version" } // This will cause CompareVersions to throw
-			},
-			expected: {
-				count: 0,
-				isApplied: false
-			}
 		}
 	]
 } as const satisfies Record<string, readonly TestCase[]>;
@@ -216,7 +260,7 @@ describe("SequenceProcessor", () => {
 			}
 
 			let customCloneMock: IntentionalAnyForValidation;
-			const options: IntentionalAnyForValidation = {};
+			const options: IntentionalAnyForValidation = { ...(input.options ?? {}) };
 			if ("useCustomClone" in input) {
 				customCloneMock = vi.fn((obj) => ({ ...obj }));
 				options.cloneFn = customCloneMock;
@@ -235,6 +279,9 @@ describe("SequenceProcessor", () => {
 			}
 			if (expectedKeys.includes("val")) {
 				returnData.val = result.data.val;
+			}
+			if (expectedKeys.includes("extra")) {
+				returnData.extra = result.data.extra;
 			}
 			if (expectedKeys.includes("nestedVal")) {
 				returnData.nestedVal = result.data.val.nested;

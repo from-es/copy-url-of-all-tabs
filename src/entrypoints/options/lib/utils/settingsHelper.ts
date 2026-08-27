@@ -12,13 +12,13 @@ import { cloneObject }            from "@/assets/js/lib/CloneObject";
 import { SequenceProcessor }      from "@/assets/js/lib/SequenceProcessor";
 import { setRootFontSize }        from "@/assets/js/utils/setRootFontSize";
 import { logging }                from "@/assets/js/app/logging";
-import { patchRules }             from "@/assets/js/app/SequenceProcessor/rules";
-import { createMigrationContext } from "@/assets/js/app/SequenceProcessor/context";
+import { patchRules }             from "@/assets/js/app/SequenceProcessor/config/rules";
+import { createMigrationContext } from "@/assets/js/app/SequenceProcessor/config/context";
 
 // Import Types
 import type { Config, Define, Status } from "@/assets/js/types";
 import type { SequenceRule }           from "@/assets/js/lib/SequenceProcessor/types";
-import type { MigrationContext }       from "@/assets/js/app/SequenceProcessor/types";
+import type { MigrationContext }       from "@/assets/js/app/SequenceProcessor/config/types";
 
 
 
@@ -47,9 +47,9 @@ function reInitialize(status: Status): void {
  */
 async function applyPreSaveCorrections(config: Config, define: Define, rule: SequenceRule<Config, MigrationContext>[] = patchRules): Promise<Config> {
 	const data      = cloneObject(config);
-	const context   = await createMigrationContext(define);
+	const context   = createMigrationContext(define);
 	const processor = new SequenceProcessor(rule);
-	const result    = await processor.process(data, context, { failFast: false, cloneFn: cloneObject });
+	const result    = await processor.process(data, context, { onError: "continue", cloneFn: cloneObject });
 
 	console.debug("DEBUG(sequence): apply pre save corrections", { result });
 

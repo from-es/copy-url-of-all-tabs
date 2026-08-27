@@ -1,4 +1,4 @@
-import { cloneObject } from "../../../CloneObject";
+import { cloneObject } from "@/assets/js/lib/CloneObject";
 import type { SequenceRule } from "../../types";
 
 /**
@@ -13,7 +13,7 @@ export type VerificationData = Record<string, any>;
 export const mixedRules: SequenceRule<VerificationData>[] = [
 	{
 		meta: {
-			name       : "MixedAddProperty",
+			name       : "Mixed Add Property",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Adding a property (Synchronous condition, Asynchronous execute)",
@@ -25,8 +25,10 @@ export const mixedRules: SequenceRule<VerificationData>[] = [
 		},
 		order  : 10,
 		process: {
-			condition: ({ data }) => !Object.hasOwn(data, "addedPropMixed"),
-			execute  : async ({ data }) => {
+			condition: ({ data }) => {
+				return !Object.hasOwn(data, "addedPropMixed");
+			},
+			execute: async ({ data }) => {
 				const next = cloneObject(data);
 				next.addedPropMixed = "mixed_value";
 				return next;
@@ -35,7 +37,7 @@ export const mixedRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "MixedDeleteProperty",
+			name       : "Mixed Delete Property",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Deleting a property (Fully synchronous rule pattern)",
@@ -47,8 +49,10 @@ export const mixedRules: SequenceRule<VerificationData>[] = [
 		},
 		order  : 20,
 		process: {
-			condition: ({ data }) => Object.hasOwn(data, "toBeDeletedMixed"),
-			execute  : ({ data }) => {
+			condition: ({ data }) => {
+				return Object.hasOwn(data, "toBeDeletedMixed");
+			},
+			execute: ({ data }) => {
 				const next = cloneObject(data);
 				delete next.toBeDeletedMixed;
 				return next;
@@ -57,7 +61,7 @@ export const mixedRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "MixedRewriteProperty",
+			name       : "Mixed Rewrite Property",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Modifying a property value (Asynchronous condition, Synchronous execute)",
@@ -69,8 +73,10 @@ export const mixedRules: SequenceRule<VerificationData>[] = [
 		},
 		order  : 30,
 		process: {
-			condition: async ({ data }) => data.statusMixed === "initial",
-			execute  : ({ data }) => {
+			condition: async ({ data }) => {
+				return data.statusMixed === "initial";
+			},
+			execute: ({ data }) => {
 				const next = cloneObject(data);
 				next.statusMixed = "updated_mixed";
 				return next;
@@ -79,7 +85,7 @@ export const mixedRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "MixedMoveProperty",
+			name       : "Mixed Move Property",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Moving a property (Fully asynchronous rule pattern)",
@@ -91,8 +97,10 @@ export const mixedRules: SequenceRule<VerificationData>[] = [
 		},
 		order  : 40,
 		process: {
-			condition: async ({ data }) => Object.hasOwn(data, "oldLocationMixed"),
-			execute  : async ({ data }) => {
+			condition: async ({ data }) => {
+				return Object.hasOwn(data, "oldLocationMixed");
+			},
+			execute: async ({ data }) => {
 				const next = cloneObject(data);
 				next.newLocationMixed = next.oldLocationMixed;
 				delete next.oldLocationMixed;
@@ -102,25 +110,25 @@ export const mixedRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "MixedSkipPropertyAdd",
+			name       : "Mixed Skip Property Add",
 			author     : "Verification Suite",
 			description: {
-				reason: "Verification: Skipping rule execution (Skipping via environment version constraint)",
+				reason: "Verification: Skipping rule execution (Skipping via enabled spec)",
 				target: "data.skippedPropMixed",
-				action: "Confirm that execution is automatically skipped and the property is not added by specifying spec.lifecycle.obsoleted"
+				action: "Confirm that execution is automatically skipped and the property is not added by specifying spec.enabled: false"
 			},
 			authored: "2026-06-20",
 			version : "1.0.0"
 		},
 		spec: {
-			lifecycle: {
-				obsoleted: "1.0.0"
-			}
+			enabled: false
 		},
 		order  : 50,
 		process: {
-			condition: () => true,
-			execute  : async ({ data }) => {
+			condition: () => {
+				return true;
+			},
+			execute: async ({ data }) => {
 				const next = cloneObject(data);
 				next.skippedPropMixed = "should_not_exist";
 				return next;

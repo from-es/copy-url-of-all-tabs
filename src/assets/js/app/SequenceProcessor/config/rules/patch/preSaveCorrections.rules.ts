@@ -2,7 +2,7 @@
  * Sequence rule definitions for data correction before saving.
  *
  * @file
- * @lastModified 2026-08-24
+ * @lastModified 2026-08-25
  */
 
 // Import Module
@@ -31,20 +31,19 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Remove objects from `config.Tab.customDelay.list` where the `pattern` property is an empty or whitespace-only string."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "1.14.0" }
-		},
 		order: 1,
 		process: {
-			condition: ({ data }) => Object.hasOwn(data?.Tab?.customDelay ?? {}, "list") && Array.isArray(data.Tab.customDelay.list) && (data.Tab.customDelay.list).length > 0,
-			execute  : ({ data }) => {
+			condition: ({ data }) => {
+				return Object.hasOwn(data?.Tab?.customDelay ?? {}, "list") && Array.isArray(data.Tab.customDelay.list) && (data.Tab.customDelay.list).length > 0;
+			},
+			execute: ({ data }) => {
 				const newData = cloneObject(data);
 
 				newData.Tab.customDelay.list = (newData.Tab.customDelay.list).filter(
 					(obj) => {
-						const str = (obj.pattern).replace(/^(\s+)$/g, "");
+						const isValidPattern = typeof obj.pattern === "string" && obj.pattern.trim().length > 0;
 
-						return (str.length > 0) ? true : false;
+						return isValidPattern;
 					}
 				);
 

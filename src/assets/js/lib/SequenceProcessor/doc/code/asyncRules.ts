@@ -1,4 +1,4 @@
-import { cloneObject } from "../../../CloneObject";
+import { cloneObject } from "@/assets/js/lib/CloneObject";
 import type { SequenceRule } from "../../types";
 
 /**
@@ -13,7 +13,7 @@ export type VerificationData = Record<string, any>;
 export const asyncRules: SequenceRule<VerificationData>[] = [
 	{
 		meta: {
-			name       : "AsyncAddProperty",
+			name       : "Async Add Property",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Adding a property (Asynchronous)",
@@ -37,7 +37,7 @@ export const asyncRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "AsyncDeleteProperty",
+			name       : "Async Delete Property",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Deleting a property (Asynchronous)",
@@ -61,7 +61,7 @@ export const asyncRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "AsyncRewriteProperty",
+			name       : "Async Rewrite Property",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Modifying a property value (Asynchronous)",
@@ -85,7 +85,7 @@ export const asyncRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "AsyncMoveProperty",
+			name       : "Async Move Property",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Moving a property (Asynchronous)",
@@ -110,7 +110,7 @@ export const asyncRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "AsyncSkipPropertyAdd",
+			name       : "Async Skip Property Add Skip Property Add",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Skipping rule execution (Asynchronous)",

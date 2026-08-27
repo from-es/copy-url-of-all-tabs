@@ -11,7 +11,7 @@
  *
  * @file
  * @author       From E
- * @lastModified 2026-08-24
+ * @lastModified 2026-08-25
  *
  * @dependency node-semver
  *
@@ -19,6 +19,7 @@
  * @see {@link https://github.com/npm/node-semver|npm-semver}
  */
 
+// Import Module
 import {
 	gt,
 	gte,
@@ -29,7 +30,6 @@ import {
 	coerce,
 	valid
 } from "semver";
-
 
 const semver = {
 	gt,

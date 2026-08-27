@@ -18,7 +18,7 @@
  *
  * @file
  * @author       From E
- * @lastModified 2026-08-24
+ * @lastModified 2026-08-25
  *
  * @dependency CompareVersions
  *
@@ -47,8 +47,8 @@ type RangeVersion = {
  * Boundary-control options for isGreater / isLess.
  *
  * @property {boolean} [orEqual] - When true, includes the boundary value (the compared version itself).
- *                                  isGreater: true -> "greater than or equal to" (>=) / false (default) -> "greater than" (>)
- *                                  isLess   : true -> "less than or equal to" (<=)    / false (default) -> "less than" (<)
+ *                                   isGreater: true -> "greater than or equal to" (>=) / false (default) -> "greater than" (>)
+ *                                   isLess   : true -> "less than or equal to" (<=)    / false (default) -> "less than" (<)
  */
 type BoundaryOptions = {
 	orEqual?: boolean;
@@ -121,8 +121,8 @@ interface ComparatorUtilsInterface {
 	 * Determine whether target falls within the given range.
 	 *
 	 * @param   {RangeComparatorOptions} [options] - minInclusive / maxInclusive (both default to true), etc.
-	 * @returns {boolean}                             The comparison result.
-	 * @throws  {Error}                               If any version is not valid SemVer.
+	 * @returns {boolean}                            The comparison result.
+	 * @throws  {Error}                              If any version is not valid SemVer.
 	 */
 	isInRange(targetVersion: VersionString, rangeVersion: RangeVersion, options?: RangeComparatorOptions): boolean;
 
@@ -149,9 +149,9 @@ const COMPARE_OPTION_KEYS = [ "loose", "includePrerelease" ] as const;
  * Guards every options parameter against primitives, arrays, and `null`
  * before its individual keys are inspected.
  *
- * @param   {unknown} value - The value to check.
- * @param   {string}  label - Name used in the thrown error message.
- * @throws  {Error}           If `value` is neither `undefined` nor a plain object.
+ * @param  {unknown} value - The value to check.
+ * @param  {string}  label - Name used in the thrown error message.
+ * @throws {Error}           If `value` is neither `undefined` nor a plain object.
  */
 function assertPlainObjectOrUndefined(value: unknown, label: string): asserts value is Record<string, unknown> | undefined {
 	if (value === undefined) {
@@ -165,10 +165,10 @@ function assertPlainObjectOrUndefined(value: unknown, label: string): asserts va
 /**
  * Throws if `value` is present but not a `boolean`.
  *
- * @param   {unknown} value - The value to check.
- * @param   {string}  key   - Option key name, used in the thrown error message.
- * @param   {string}  label - Options type name, used in the thrown error message.
- * @throws  {Error}           If `value` is neither `undefined` nor a `boolean`.
+ * @param  {unknown} value - The value to check.
+ * @param  {string}  key   - Option key name, used in the thrown error message.
+ * @param  {string}  label - Options type name, used in the thrown error message.
+ * @throws {Error}           If `value` is neither `undefined` nor a `boolean`.
  */
 function assertBooleanOption(value: unknown, key: string, label: string): void {
 	if (value !== undefined && typeof value !== "boolean") {
@@ -181,10 +181,10 @@ function assertBooleanOption(value: unknown, key: string, label: string): void {
  * Catches typos (e.g. `maxVesrsion`) and stray properties that would
  * otherwise be silently ignored or forwarded to `CompareVersions`.
  *
- * @param   {Record<string, unknown>} options     - The options object to check.
- * @param   {readonly string[]}       allowedKeys - Key names permitted on `options`.
- * @param   {string}                  label       - Options type name, used in the thrown error message.
- * @throws  {Error}                                 If `options` has any key not in `allowedKeys`.
+ * @param  {Record<string, unknown>} options     - The options object to check.
+ * @param  {readonly string[]}       allowedKeys - Key names permitted on `options`.
+ * @param  {string}                  label       - Options type name, used in the thrown error message.
+ * @throws {Error}                                 If `options` has any key not in `allowedKeys`.
  */
 function assertKnownKeys(options: Record<string, unknown>, allowedKeys: readonly string[], label: string): void {
 	const unknownKeys = Object.keys(options).filter((key) => !allowedKeys.includes(key));
@@ -200,9 +200,9 @@ function assertKnownKeys(options: Record<string, unknown>, allowedKeys: readonly
  * `validateRangeComparatorOptions` don't each re-implement the same two
  * boolean checks — a new `CompareOptions` field only needs to be added here.
  *
- * @param   {CompareOptions} options - The options object to check (already validated as a plain object).
- * @param   {string}         label   - Options type name, used in thrown error messages.
- * @throws  {Error}                    If `loose` or `includePrerelease` is present but not a `boolean`.
+ * @param  {CompareOptions} options - The options object to check (already validated as a plain object).
+ * @param  {string}         label   - Options type name, used in thrown error messages.
+ * @throws {Error}                    If `loose` or `includePrerelease` is present but not a `boolean`.
  */
 function assertCompareOptionFields(options: CompareOptions, label: string): void {
 	assertBooleanOption(options.loose, "loose", label);
@@ -212,9 +212,9 @@ function assertCompareOptionFields(options: CompareOptions, label: string): void
 /**
  * Validates a `CompareOptions` value (or `undefined`).
  *
- * @param   {CompareOptions | undefined} options - The value to validate.
- * @param   {string}                     label   - Options type name, used in thrown error messages.
- * @throws  {Error}                                If `options` is malformed.
+ * @param  {CompareOptions | undefined} options - The value to validate.
+ * @param  {string}                     label   - Options type name, used in thrown error messages.
+ * @throws {Error}                                If `options` is malformed.
  */
 function validateCompareOptions(options: CompareOptions | undefined, label: string): void {
 	assertPlainObjectOrUndefined(options, label);
@@ -228,8 +228,8 @@ function validateCompareOptions(options: CompareOptions | undefined, label: stri
 /**
  * Validates a `ComparatorUtilsOptions` value (or `undefined`) passed to isGreater / isLess.
  *
- * @param   {ComparatorUtilsOptions | undefined} options - The value to validate.
- * @throws  {Error}                                        If `options` is malformed.
+ * @param  {ComparatorUtilsOptions | undefined} options - The value to validate.
+ * @throws {Error}                                        If `options` is malformed.
  */
 function validateComparatorOptions(options: ComparatorUtilsOptions | undefined): void {
 	const label = "ComparatorUtilsOptions";
@@ -245,8 +245,8 @@ function validateComparatorOptions(options: ComparatorUtilsOptions | undefined):
 /**
  * Validates a `RangeComparatorOptions` value (or `undefined`) passed to isInRange.
  *
- * @param   {RangeComparatorOptions | undefined} options - The value to validate.
- * @throws  {Error}                                        If `options` is malformed.
+ * @param  {RangeComparatorOptions | undefined} options - The value to validate.
+ * @throws {Error}                                        If `options` is malformed.
  */
 function validateRangeComparatorOptions(options: RangeComparatorOptions | undefined): void {
 	const label = "RangeComparatorOptions";
@@ -286,8 +286,8 @@ class ComparatorUtils {
 	 * @param   {ComparatorUtilsOptions | undefined}                                    options   - Options as passed by the caller (validated here).
 	 * @param   {(v1: VersionString, v2: VersionString, o?: CompareOptions) => boolean} strictFn  - Comparison used when `orEqual` is falsy.
 	 * @param   {(v1: VersionString, v2: VersionString, o?: CompareOptions) => boolean} orEqualFn - Comparison used when `orEqual` is true.
-	 * @returns {boolean}                                                                            The comparison result.
-	 * @throws  {Error}                                                                              If either version is not valid SemVer.
+	 * @returns {boolean}                                                                           The comparison result.
+	 * @throws  {Error}                                                                             If either version is not valid SemVer.
 	 */
 	private static compareWithBoundary(
 		targetVersion : VersionString,
@@ -379,6 +379,7 @@ export type {
 	RangeVersion,
 	BoundaryOptions,
 	RangeBoundaryOptions,
+	CompareOptions,
 	ComparatorUtilsOptions,
 	RangeComparatorOptions,
 	ComparatorUtilsInterface
