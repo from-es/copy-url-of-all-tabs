@@ -9,7 +9,7 @@ import { cloneObject }                      from "@/assets/js/lib/CloneObject";
 import { PopoverMessage }                   from "@/assets/js/lib/MessageManager/PopoverMessage";
 import { StorageManager }                   from "@/assets/js/lib/StorageManager";
 import { initializeConfig }                 from "@/assets/js/app/initializeConfig";
-import { patchRules as PreSaveCorrections } from "@/assets/js/app/SequenceProcessor/rules";
+import { patchRules as PreSaveCorrections } from "@/assets/js/app/SequenceProcessor/config/rules";
 import { compareConfig }                    from "./configComparer";
 import {
 	applyPreSaveCorrections,

@@ -1,14 +1,21 @@
 /**
  * Type definitions for the SequenceProcessor library.
  *
+ * Distinctly separates control-side types (SequenceProcessor*) from
+ * rule-side types (SequenceRule*).
+ *
  * @file
- * @lastModified 2026-06-20
+ * @lastModified 2026-08-25
  */
+
+// =============================================================================
+// Rule-side Definitions
+// =============================================================================
 
 /**
  * Metadata for a sequence rule, containing basic identification information.
  */
-type SequenceMeta = {
+type SequenceRuleMeta = {
 	name     : string;
 	author?  : string;
 	authored?: string;
@@ -22,23 +29,31 @@ type SequenceMeta = {
 /**
  * Detailed description of a sequence rule's purpose and action.
  */
-type SequenceDescription = {
+type SequenceRuleDescription = {
 	reason : string;
 	target?: string;
 	action?: string;
 };
 
 /**
- * Specification for the execution behavior and environment constraints of a rule.
+ * Specification for the execution behavior of a rule.
  */
-type SequenceSpec = {
-	enabled  ?: boolean;
-	critical ?: boolean;
-	platforms?: string[];
-	lifecycle?: {
-		introduced?: string;
-		obsoleted ?: string;
-	};
+type SequenceRuleSpec = {
+	/** Whether the rule is enabled. Defaults to true. */
+	enabled?: boolean;
+};
+
+/**
+ * Argument object passed to the condition and execute functions of a rule.
+ *
+ * @template T - The type of the data object.
+ * @template C - The type of the context object.
+ */
+type SequenceRuleArgument<T, C> = {
+	data   : T;
+	context: C;
+	/** @deprecated Use `context` instead. Provided for backward compatibility. */
+	defaultValues?: C;
 };
 
 /**
@@ -49,27 +64,31 @@ type SequenceSpec = {
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Generic context 'C' can be any user-defined shape.
 type SequenceRule<T, C = any> = {
-	meta    : SequenceMeta & { description: SequenceDescription };
-	spec   ?: SequenceSpec;
+	meta    : SequenceRuleMeta & { description: SequenceRuleDescription };
+	spec   ?: SequenceRuleSpec;
 	process : {
 		/**
 		 * Determines if the rule should be applied to the current data and context.
 		 *
-		 * @param {SequenceArgument<T, C>} arg - The execution argument.
-		 * @returns {Promise<boolean> | boolean} True if the rule should be executed.
+		 * @param   {SequenceRuleArgument<T, C>} arg - The execution argument.
+		 * @returns {Promise<boolean> | boolean}       True if the rule should be executed.
 		 */
-		condition: (arg: SequenceArgument<T, C>) => Promise<boolean> | boolean;
+		condition: (arg: SequenceRuleArgument<T, C>) => Promise<boolean> | boolean;
 
 		/**
 		 * Executes the actual data transformation logic.
 		 *
-		 * @param {SequenceArgument<T, C>} arg - The execution argument.
-		 * @returns {Promise<T> | T} The transformed data object.
+		 * @param   {SequenceRuleArgument<T, C>} arg - The execution argument.
+		 * @returns {Promise<T> | T}                   The transformed data object.
 		 */
-		execute  : (arg: SequenceArgument<T, C>) => Promise<T> | T;
+		execute  : (arg: SequenceRuleArgument<T, C>) => Promise<T> | T;
 	};
 	order?: number;
 };
+
+// =============================================================================
+// Control-side Definitions
+// =============================================================================
 
 /**
  * Configuration options for the sequence execution process.
@@ -77,40 +96,29 @@ type SequenceRule<T, C = any> = {
  * @template T - The type of the data object.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- The data structure 'T' is generic and its shape is determined by the consumer.
-type SequenceOptions<T = any> = {
-	cloneFn              ?: (data: T) => T;
-	failFast             ?: boolean;
+type SequenceProcessorOptions<T = any> = {
+	cloneFn?: (data: T) => T;
+
+	/**
+	 * Error handling strategy when a rule throws an exception.
+	 * - "abort" (default): Immediately aborts the sequence and rolls back data to the initial snapshot (status: "failed").
+	 * - "continue": Discards mutations from the failed rule (restores to state before the rule) and continues with the next rule (status: "partial_success").
+	 *
+	 * Note: This is a pipeline-level policy. Per-rule granularity is not supported by design.
+	 */
+	onError?: "abort" | "continue";
+
+	/** Whether to record a snapshot of data before error occurred in the error report. (Default: true) */
 	captureErrorSnapshots?: boolean;
-	immutableInput       ?: boolean;
-};
 
-/**
- * Base properties expected in a context object for standard filtering (platform, version).
- */
-type SequenceContextBase = {
-	platform?: string;
-	version ?: string;
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Allows for arbitrary additional context properties provided by specific implementations.
-	[key: string]: any;
-};
-
-/**
- * Argument object passed to the condition and execute functions of a rule.
- *
- * @template T - The type of the data object.
- * @template C - The type of the context object.
- */
-type SequenceArgument<T, C> = {
-	data   : T;
-	context: C;
-	/** @deprecated Use `context` instead. Provided for backward compatibility with MigrationRule. */
-	defaultValues?: C;
+	/** Whether to deep-clone the input data before processing to guarantee immutability. (Default: true) */
+	immutableInput?: boolean;
 };
 
 /**
  * Represents the status of the entire sequence execution.
  */
-type SequenceStatus = "success" | "partial_success" | "failed";
+type SequenceProcessorStatus = "success" | "partial_success" | "failed";
 
 /**
  * Information about an error that occurred during rule execution.
@@ -118,7 +126,7 @@ type SequenceStatus = "success" | "partial_success" | "failed";
  * @template T - The type of the data object.
  * @template C - The type of the context object.
  */
-type SequenceError<T, C> = {
+type SequenceProcessorError<T, C> = {
 	rule           : SequenceRule<T, C>;
 	error          : Error;
 	dataBeforeError?: T;
@@ -130,25 +138,24 @@ type SequenceError<T, C> = {
  * @template T - The type of the data object.
  * @template C - The type of the context object.
  */
-type SequenceResult<T, C> = {
+type SequenceProcessorResult<T, C> = {
 	data        : T;
-	status      : SequenceStatus;
+	status      : SequenceProcessorStatus;
 	isApplied   : boolean;
-	appliedRules: { meta: SequenceMeta; spec: SequenceSpec | undefined }[];
-	errors      : SequenceError<T, C>[];
+	appliedRules: SequenceRuleMeta[];
+	errors      : SequenceProcessorError<T, C>[];
 };
 
 
 
 export type {
-	SequenceMeta,
-	SequenceDescription,
-	SequenceSpec,
+	SequenceRuleMeta,
+	SequenceRuleDescription,
+	SequenceRuleSpec,
+	SequenceRuleArgument,
 	SequenceRule,
-	SequenceOptions,
-	SequenceContextBase,
-	SequenceArgument,
-	SequenceStatus,
-	SequenceError,
-	SequenceResult
+	SequenceProcessorOptions,
+	SequenceProcessorStatus,
+	SequenceProcessorError,
+	SequenceProcessorResult
 };

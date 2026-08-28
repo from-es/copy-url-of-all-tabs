@@ -18,13 +18,13 @@ import { cloneObject }            from "@/assets/js/lib/CloneObject";
 import { SequenceProcessor }      from "@/assets/js/lib/SequenceProcessor";
 import { StorageManager }         from "@/assets/js/lib/StorageManager";
 import { VerifyConfigValue }      from "@/assets/js/lib/VerifyConfigValue";
-import { createMigrationContext } from "@/assets/js/app/SequenceProcessor/context";
-import { migrationRules }         from "@/assets/js/app/SequenceProcessor/rules";
+import { createMigrationContext } from "@/assets/js/app/SequenceProcessor/config/context";
+import { migrationRules }         from "@/assets/js/app/SequenceProcessor/config/rules";
 
 // Import Types
 import type { Config, Define, Status, EmptyObject } from "@/assets/js/types";
-import type { SequenceResult }                      from "@/assets/js/lib/SequenceProcessor/types";
-import type { MigrationContext }                    from "@/assets/js/app/SequenceProcessor/types";
+import type { SequenceProcessorResult }             from "@/assets/js/lib/SequenceProcessor/types";
+import type { MigrationContext }                    from "@/assets/js/app/SequenceProcessor/config/types";
 
 
 
@@ -32,7 +32,7 @@ import type { MigrationContext }                    from "@/assets/js/app/Sequen
  * Class responsible for initializing, migrating, and validating settings
  */
 class ConfigInitializer {
-	#migrationStatus: SequenceResult<Config, MigrationContext> | EmptyObject;
+	#migrationStatus: SequenceProcessorResult<Config, MigrationContext> | EmptyObject;
 
 	constructor() {
 		this.#migrationStatus = {};
@@ -62,10 +62,10 @@ class ConfigInitializer {
 	/**
 	 * Returns the migration status obtained during the configuration initialization process
 	 *
-	 * @returns {SequenceResult<Config, Partial<Config>>} The migration status
+	 * @returns {SequenceProcessorResult<Config, MigrationContext>} The migration status
 	 */
-	getMigrationStatus(): SequenceResult<Config, MigrationContext> {
-		return this.#migrationStatus as SequenceResult<Config, MigrationContext>;
+	getMigrationStatus(): SequenceProcessorResult<Config, MigrationContext> {
+		return this.#migrationStatus as SequenceProcessorResult<Config, MigrationContext>;
 	}
 
 	/**
@@ -83,20 +83,20 @@ class ConfigInitializer {
 	 * Updates the configuration to the latest state by applying defined migration rules
 	 * based on the existing configuration object and definition object.
 	 *
-	 * @param   {Config}                                             config - The configuration object to undergo migration
-	 * @param   {Define}                                             define - The configuration definition object
-	 * @returns {Promise<SequenceResult<Config, MigrationContext>>}           An object containing the results of the migration process
+	 * @param   {Config}                                                     config - The configuration object to undergo migration
+	 * @param   {Define}                                                     define - The configuration definition object
+	 * @returns {Promise<SequenceProcessorResult<Config, MigrationContext>>}          An object containing the results of the migration process
 	 */
-	async #migrate(config: Config, define: Define): Promise<SequenceResult<Config, MigrationContext>> {
+	async #migrate(config: Config, define: Define): Promise<SequenceProcessorResult<Config, MigrationContext>> {
 		const processor = new SequenceProcessor<Config, MigrationContext>(migrationRules);
-		const context   = await createMigrationContext(define);
+		const context   = createMigrationContext(define);
 
 		const migrationResult = await processor.process(
 			config,
 			context,
 			{
-				failFast: false,
-				cloneFn : cloneObject
+				onError: "continue",
+				cloneFn: cloneObject
 			}
 		);
 
@@ -157,9 +157,9 @@ async function saveConfig(config: Config, keyname: string): Promise<void> {
  *
  * @param   {Config} config - The configuration object to migrate and validate
  * @param   {Define} define - The configuration definition object
- * @returns {Promise<{ processedConfig: Config, migrationStatus: SequenceResult<Config, MigrationContext> }>} An object containing the processed configuration and migration status
+ * @returns {Promise<{ processedConfig: Config, migrationStatus: SequenceProcessorResult<Config, MigrationContext> }>} An object containing the processed configuration and migration status
  */
-async function processConfig(config: Config, define: Define): Promise<{ processedConfig: Config, migrationStatus: SequenceResult<Config, MigrationContext> }> {
+async function processConfig(config: Config, define: Define): Promise<{ processedConfig: Config, migrationStatus: SequenceProcessorResult<Config, MigrationContext> }> {
 	const configInitializer = new ConfigInitializer();
 	const processedConfig   = await configInitializer.initialize(config, define);
 	const migrationStatus   = configInitializer.getMigrationStatus();
@@ -172,16 +172,16 @@ async function processConfig(config: Config, define: Define): Promise<{ processe
 /**
  * Saves the processed configuration based on conditions
  *
- * @param   {Config}                                  config          - The processed configuration object to save
- * @param   {SequenceResult<Config, Partial<Config>>} migrationStatus - Status of the migration process
- * @param   {string}                                  keyname         - The key name used for saving to storage
- * @param   {boolean}                                 save            - Whether to save the configuration to storage
- * @param   {boolean}                                 isFirstInit     - Whether this is the first startup
+ * @param   {Config}                                            config          - The processed configuration object to save
+ * @param   {SequenceProcessorResult<Config, MigrationContext>} migrationStatus - Status of the migration process
+ * @param   {string}                                            keyname         - The key name used for saving to storage
+ * @param   {boolean}                                           save            - Whether to save the configuration to storage
+ * @param   {boolean}                                           isFirstInit     - Whether this is the first startup
  * @returns {Promise<void>}
  */
 async function saveProcessedConfig(
 	config         : Config,
-	migrationStatus: SequenceResult<Config, MigrationContext>,
+	migrationStatus: SequenceProcessorResult<Config, MigrationContext>,
 	keyname        : string,
 	save           : boolean,
 	isFirstInit    : boolean

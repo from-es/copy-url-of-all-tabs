@@ -4,9 +4,14 @@
  * Implemented using an adapter pattern to reduce library dependency
  * by separating public methods from the actual implementation and library-dependent logic.
  *
+ * This module holds no internal state, so it is designed as a static class
+ * rather than a singleton instance: `CompareVersions` itself carries every
+ * comparison method as a static member, and its constructor is private to
+ * prevent instantiation.
+ *
  * @file
  * @author       From E
- * @lastModified 2026-06-29
+ * @lastModified 2026-08-25
  *
  * @dependency node-semver
  *
@@ -25,7 +30,6 @@ import {
 	coerce,
 	valid
 } from "semver";
-
 
 const semver = {
 	gt,
@@ -51,35 +55,151 @@ type CompareOptions = {
 	includePrerelease?: boolean;
 };
 
+/**
+ * Shape of a version comparison function (gt / gte / lt / lte / eq).
+ * All comparison methods on `CompareVersionsInterface` conform to this signature.
+ */
 type ComparisonFunction = {
 	(v1: string | number, v2: string | number, options?: CompareOptions): boolean;
 };
 
 /**
  * Defines the method signatures that CompareVersions should implement.
+ * This is the authoritative documentation for the public API; implementing
+ * methods on `CompareVersions` reference this via `@inheritDoc` rather than
+ * repeating it, so the description only needs to be maintained here.
+ *
+ * `CompareVersions` is a static class, so it cannot use `implements` (which
+ * only checks a class's instance side). Conformance to this interface is
+ * instead verified by a compile-time-only assignment check at the bottom of
+ * this file.
  */
 interface CompareVersionsInterface {
-	gt : ComparisonFunction;  // "v1 >   v2" : true, "v1  <  v2 or v1 === v2": false
-	gte: ComparisonFunction;  // "v1 >=  v2" : true, "v1  <  v2"             : false
-	lt : ComparisonFunction;  // "v1 <   v2" : true, "v1  >  v2 or v1 === v2": false
-	lte: ComparisonFunction;  // "v1 <=  v2" : true, "v1  >  v2"             : false
-	eq : ComparisonFunction;  // "v1 === v2" : true, "             v1 !== v2": false
+	/**
+	 * Check whether `v1` is greater than `v2`.
+	 *
+	 * @param   {string | number} v1        - First version to compare.
+	 * @param   {string | number} v2        - Second version to compare.
+	 * @param   {CompareOptions}  [options] - Optional comparison options.
+	 * @returns {boolean}                     True if `v1 > v2` according to semver.
+	 * @throws  {Error}                       If either version is not valid SemVer.
+	 */
+	gt : ComparisonFunction;
+
+	/**
+	 * Check whether `v1` is greater than or equal to `v2`.
+	 *
+	 * @param   {string | number} v1        - First version to compare.
+	 * @param   {string | number} v2        - Second version to compare.
+	 * @param   {CompareOptions}  [options] - Optional comparison options.
+	 * @returns {boolean}                     True if `v1 >= v2` according to semver.
+	 * @throws  {Error}                       If either version is not valid SemVer.
+	 */
+	gte: ComparisonFunction;
+
+	/**
+	 * Check whether `v1` is less than `v2`.
+	 *
+	 * @param   {string | number} v1        - First version to compare.
+	 * @param   {string | number} v2        - Second version to compare.
+	 * @param   {CompareOptions}  [options] - Optional comparison options.
+	 * @returns {boolean}                     True if `v1 < v2` according to semver.
+	 * @throws  {Error}                       If either version is not valid SemVer.
+	 */
+	lt : ComparisonFunction;
+
+	/**
+	 * Check whether `v1` is less than or equal to `v2`.
+	 *
+	 * @param   {string | number} v1        - First version to compare.
+	 * @param   {string | number} v2        - Second version to compare.
+	 * @param   {CompareOptions}  [options] - Optional comparison options.
+	 * @returns {boolean}                     True if `v1 <= v2` according to semver.
+	 * @throws  {Error}                       If either version is not valid SemVer.
+	 */
+	lte: ComparisonFunction;
+
+	/**
+	 * Check whether `v1` is equal to `v2`.
+	 *
+	 * @param   {string | number} v1        - First version to compare.
+	 * @param   {string | number} v2        - Second version to compare.
+	 * @param   {CompareOptions}  [options] - Optional comparison options.
+	 * @returns {boolean}                     True if `v1 === v2` according to semver.
+	 * @throws  {Error}                       If either version is not valid SemVer.
+	 */
+	eq : ComparisonFunction;
+
+	/**
+	 * Check whether a value is valid as Semantic Versioning.
+	 *
+	 * Unlike gt / gte / lt / lte / eq, this never throws: an invalid value simply
+	 * resolves to `false`. No `clean()`/`coerce()` normalization is applied —
+	 * the value is judged exactly as given (aside from whitespace/"v"-prefix
+	 * handling that `semver.valid()` itself performs).
+	 *
+	 * @param   {unknown} version - The value to check.
+	 * @returns {boolean}           True if `version` is valid SemVer.
+	 */
+	isValidSemVer(version: unknown): boolean;
 }
 
 
 
 /**
  * Class responsible for actual processing and library-dependent implementation.
+ * Never instantiated: every member is static, and the class itself is
+ * `abstract` so it cannot be constructed even internally within this file.
  */
-class Implementation {
+abstract class Implementation {
 
 	/**
 	 * Default options passed to node-semver methods.
 	 */
-	private readonly defaultCompareOptions: CompareOptions = {
+	private static readonly defaultCompareOptions: CompareOptions = {
 		loose            : false,
 		includePrerelease: false
 	};
+
+	/**
+	 * Shared preliminary check used by both `validate()` and `validateStrict()`:
+	 * rejects nullish values and anything that isn't a string or number,
+	 * before any SemVer-specific normalization or validation happens.
+	 *
+	 * @param   {unknown} version    - The value to check.
+	 * @param   {string}  callerName - Name of the calling method, used only in the debug log.
+	 * @returns {boolean}              True if `version` is a string or number.
+	 */
+	private static isVersionPrimitive(version: unknown, callerName: string): version is string | number {
+		if (version === undefined || version === null) {
+			console.debug(`DEBUG(version): Invalid: version is nullish in Implementation.${callerName}`, { version });
+			return false;
+		}
+		if (typeof version !== "string" && typeof version !== "number") {
+			console.debug(`DEBUG(version): Invalid: version type is neither string nor number in Implementation.${callerName}`, { version, type: typeof version });
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Shared final step used by both `validate()` and `validateStrict()`:
+	 * checks the (already normalized, per-caller) candidate string against
+	 * `semver.valid()`, logging a debug diagnostic on failure.
+	 *
+	 * @param   {string}             vs         - Candidate string to check (already normalized by the caller as appropriate).
+	 * @param   {unknown}            original   - The original, pre-normalization input, used only in the debug log.
+	 * @param   {string}             callerName - Name of the calling method, used only in the debug log.
+	 * @returns {string | undefined}              Normalized SemVer string or `undefined` when invalid.
+	 */
+	private static checkValidSemVer(vs: string, original: unknown, callerName: string): string | undefined {
+		const validVersion = semver.valid(vs);
+		if (!validVersion) {
+			console.debug(`DEBUG(version): Invalid: value is not valid SemVer in Implementation.${callerName}`, { original, normalized: vs });
+			return undefined;
+		}
+		return validVersion;
+	}
 
 	/**
 	 * Validate and normalize a version input into a SemVer string.
@@ -91,25 +211,18 @@ class Implementation {
 	 * @param   {unknown}            version - The version value to validate.
 	 * @returns {string | undefined}           Normalized SemVer string or `undefined` when invalid.
 	 */
-	private validate(version: unknown): string | undefined {
-		// Preliminary validation of the "version" input.
-		if (version === undefined || version === null) {
-			console.debug("DEBUG(version): Invalid: version is nullish in Implementation.validate", { version });
-			return undefined;
-		}
-		if (typeof version !== "string" && typeof version !== "number") {
-			console.debug("DEBUG(version): Invalid: version type is neither string nor number in Implementation.validate", { version, type: typeof version });
+	private static validate(version: unknown): string | undefined {
+		if (!this.isVersionPrimitive(version, "validate")) {
 			return undefined;
 		}
 
 		/*
-			Normalize version strings for comparison.
-			Values normalized by steps 1-3 are finally validated against SemVer in step 4.
-
-			Step 1. String()        >> cast to a string.
-			Step 2. semver.clean()  >> normalize by removing leading "v", extra spaces, and invalid formatting.
-			Step 3. semver.coerce() >> convert inputs like "1.2" or "1.2.3.4" into SemVer form.
-			Step 4. semver.valid()  >> verify the normalized string conforms to SemVer format.
+			Comparisons must not fail just because a caller passed a number,
+			an extra "v" prefix, stray whitespace, or a partial version like
+			"1.2" — forcing every call site to pre-format its input would
+			defeat the purpose of this helper. clean() and coerce() absorb
+			that variance; valid() is the final gate that still rejects
+			anything that isn't genuinely SemVer once normalized.
 		*/
 		let vs: string = String(version);
 
@@ -123,13 +236,32 @@ class Implementation {
 			vs = coerced.version;
 		}
 
-		const validVersion = semver.valid(vs);
-		if (!validVersion) {
-			console.debug("DEBUG(version): Invalid: normalized version is not valid SemVer in Implementation.validate", { original: version, normalized: vs });
-			return undefined;
+		return this.checkValidSemVer(vs, version, "validate");
+	}
+
+	/**
+	 * Validate a version input as literally given, with no normalization
+	 * beyond what `semver.valid()` itself already performs (it trims
+	 * surrounding whitespace and strips a leading "v").
+	 *
+	 * Unlike `validate()`, this does NOT call `semver.clean()` or
+	 * `semver.coerce()`. Both perform transformations that judge a
+	 * different value than the one passed in: `coerce()` fabricates or
+	 * truncates version segments (e.g. `"1.2"` -> `"1.2.0"`), and `clean()`
+	 * additionally strips a leading `"="` operator (npm range syntax) that
+	 * is not part of a plain version string.
+	 *
+	 * @param   {unknown} version - The version value to validate.
+	 * @returns {boolean}           True if `version` is valid SemVer as given.
+	 */
+	private static validateStrict(version: unknown): boolean {
+		if (!this.isVersionPrimitive(version, "validateStrict")) {
+			return false;
 		}
 
-		return validVersion;
+		const vs: string = String(version);
+
+		return this.checkValidSemVer(vs, version, "validateStrict") !== undefined;
 	}
 
 	/**
@@ -143,7 +275,7 @@ class Implementation {
 	 * @returns {boolean}                        Result of the comparison.
 	 * @throws  {Error}                          When either version is invalid.
 	 */
-	private compare(
+	private static compare(
 		v1       : string | number,
 		v2       : string | number,
 		compareFn: (v1: string, v2: string, options?: CompareOptions) => boolean,
@@ -164,135 +296,133 @@ class Implementation {
 	/**
 	 * Protected implementation of greater-than comparison.
 	 *
-	 * @param   {string | number} v1        - Left-hand version.
-	 * @param   {string | number} v2        - Right-hand version.
+	 * @param   {string | number} v1        - First version to compare.
+	 * @param   {string | number} v2        - Second version to compare.
 	 * @param   {CompareOptions}  [options] - Comparison options.
 	 * @returns {boolean}                     True if `v1 > v2` according to semver rules.
 	 */
-	protected _gt(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
+	protected static _gt(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
 		return this.compare(v1, v2, semver.gt, options);
 	}
 
 	/**
 	 * Protected implementation of greater-than-or-equal comparison.
 	 *
-	 * @param   {string | number} v1        - Left-hand version.
-	 * @param   {string | number} v2        - Right-hand version.
+	 * @param   {string | number} v1        - First version to compare.
+	 * @param   {string | number} v2        - Second version to compare.
 	 * @param   {CompareOptions}  [options] - Comparison options.
 	 * @returns {boolean}                     True if `v1 >= v2` according to semver rules.
 	 */
-	protected _gte(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
+	protected static _gte(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
 		return this.compare(v1, v2, semver.gte, options);
 	}
 
 	/**
 	 * Protected implementation of less-than comparison.
 	 *
-	 * @param   {string | number} v1        - Left-hand version.
-	 * @param   {string | number} v2        - Right-hand version.
+	 * @param   {string | number} v1        - First version to compare.
+	 * @param   {string | number} v2        - Second version to compare.
 	 * @param   {CompareOptions}  [options] - Comparison options.
 	 * @returns {boolean}                     True if `v1 < v2` according to semver rules.
 	 */
-	protected _lt(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
+	protected static _lt(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
 		return this.compare(v1, v2, semver.lt, options);
 	}
 
 	/**
 	 * Protected implementation of less-than-or-equal comparison.
 	 *
-	 * @param   {string | number} v1        - Left-hand version.
-	 * @param   {string | number} v2        - Right-hand version.
+	 * @param   {string | number} v1        - First version to compare.
+	 * @param   {string | number} v2        - Second version to compare.
 	 * @param   {CompareOptions}  [options] - Comparison options.
 	 * @returns {boolean}                     True if `v1 <= v2` according to semver rules.
 	 */
-	protected _lte(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
+	protected static _lte(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
 		return this.compare(v1, v2, semver.lte, options);
 	}
 
 	/**
 	 * Protected implementation of equality comparison.
 	 *
-	 * @param   {string | number} v1        - Left-hand version.
-	 * @param   {string | number} v2        - Right-hand version.
+	 * @param   {string | number} v1        - First version to compare.
+	 * @param   {string | number} v2        - Second version to compare.
 	 * @param   {CompareOptions}  [options] - Comparison options.
 	 * @returns {boolean}                     True if `v1 === v2` according to semver rules.
 	 */
-	protected _eq(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
+	protected static _eq(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
 		return this.compare(v1, v2, semver.eq, options);
+	}
+
+	/**
+	 * Protected implementation of SemVer validity checking.
+	 *
+	 * Uses `validateStrict()`, not `validate()`: a validity check must judge
+	 * the given value itself, not a value that `clean()`/`coerce()` has
+	 * reshaped, fabricated, or truncated partway through normalization.
+	 *
+	 * @param   {unknown} version - The value to validate.
+	 * @returns {boolean}           True if `version` is valid SemVer as given.
+	 */
+	protected static _isValidSemVer(version: unknown): boolean {
+		return this.validateStrict(version);
 	}
 }
 
 /**
- * Class that centralizes public method calls and delegates actual processing to Implementation.
+ * Static class that centralizes public method calls and delegates actual
+ * processing to `Implementation`. This ensures the public interface remains
+ * consistent even if the underlying library changes.
  *
- * This ensures the public interface remains consistent even if the underlying library changes.
+ * Holds no internal state, so it is exported and used directly as a static
+ * class rather than as an instance. The constructor is private, so this
+ * class can never be instantiated, from inside or outside this module.
  */
-class CompareVersionsClass extends Implementation implements CompareVersionsInterface {
-	/**
-	 * Check whether `v1` is greater than `v2`.
-	 *
-	 * @param   {string | number} v1        - Left-hand version.
-	 * @param   {string | number} v2        - Right-hand version.
-	 * @param   {CompareOptions}  [options] - Optional comparison options.
-	 * @returns {boolean}                     True if `v1 > v2` according to semver.
-	 */
-	public gt(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
+class CompareVersions extends Implementation {
+	private constructor() {
+		super();
+	}
+
+	/** @inheritDoc */
+	public static gt(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
 		return this._gt(v1, v2, options);
 	}
 
-	/**
-	 * Check whether `v1` is greater than or equal to `v2`.
-	 *
-	 * @param   {string | number} v1        - Left-hand version.
-	 * @param   {string | number} v2        - Right-hand version.
-	 * @param   {CompareOptions}  [options] - Optional comparison options.
-	 * @returns {boolean}                     True if `v1 >= v2` according to semver.
-	 */
-	public gte(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
+	/** @inheritDoc */
+	public static gte(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
 		return this._gte(v1, v2, options);
 	}
 
-	/**
-	 * Check whether `v1` is less than `v2`.
-	 *
-	 * @param   {string | number} v1        - Left-hand version.
-	 * @param   {string | number} v2        - Right-hand version.
-	 * @param   {CompareOptions}  [options] - Optional comparison options.
-	 * @returns {boolean}                     True if `v1 < v2` according to semver.
-	 */
-	public lt(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
+	/** @inheritDoc */
+	public static lt(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
 		return this._lt(v1, v2, options);
 	}
 
-	/**
-	 * Check whether `v1` is less than or equal to `v2`.
-	 *
-	 * @param   {string | number} v1        - Left-hand version.
-	 * @param   {string | number} v2        - Right-hand version.
-	 * @param   {CompareOptions}  [options] - Optional comparison options.
-	 * @returns {boolean}                     True if `v1 <= v2` according to semver.
-	 */
-	public lte(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
+	/** @inheritDoc */
+	public static lte(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
 		return this._lte(v1, v2, options);
 	}
 
-	/**
-	 * Check whether `v1` is equal to `v2`.
-	 *
-	 * @param   {string | number} v1        - Left-hand version.
-	 * @param   {string | number} v2        - Right-hand version.
-	 * @param   {CompareOptions}  [options] - Optional comparison options.
-	 * @returns {boolean}                     True if `v1 === v2` according to semver.
-	 */
-	public eq(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
+	/** @inheritDoc */
+	public static eq(v1: string | number, v2: string | number, options?: CompareOptions): boolean {
 		return this._eq(v1, v2, options);
+	}
+
+	/** @inheritDoc */
+	public static isValidSemVer(version: unknown): boolean {
+		return this._isValidSemVer(version);
 	}
 }
 
 
 
-// Export as a singleton instance.
-const CompareVersions = new CompareVersionsClass();
+/*
+	Compile-time-only check confirming `CompareVersions`'s static API still
+	matches `CompareVersionsInterface`. A static class cannot use `implements`
+	(it only checks the instance side), so this assignment is what catches a
+	missing or mis-typed method instead. Never referenced at runtime.
+*/
+const _interfaceConformanceCheck: CompareVersionsInterface = CompareVersions;
+void _interfaceConformanceCheck;
 
 export {
 	CompareVersions,

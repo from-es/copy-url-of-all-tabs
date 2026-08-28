@@ -1,6 +1,6 @@
 # SequenceProcessor Implementation Samples
 
-**Last Updated:** June 20, 2026
+**Last Updated:** August 27, 2026
 
 This document presents various implementation samples showing how to use `SequenceProcessor` for different use cases.
 
@@ -9,9 +9,9 @@ This document presents various implementation samples showing how to use `Sequen
 This is the simplest example, transforming a property in the data.
 
 ```typescript
-import { SequenceProcessor } from "../lib/SequenceProcessor";
-import { cloneObject } from "../lib/CloneObject";
-import type { SequenceRule } from "../lib/SequenceProcessor/types";
+import { SequenceProcessor } from "@/assets/js/lib/SequenceProcessor";
+import { cloneObject } from "@/assets/js/lib/CloneObject";
+import type { SequenceRule } from "@/assets/js/lib/SequenceProcessor/types";
 
 type UserData   = { name: string; age: number; };
 type AppContext = { timestamp: number; };
@@ -19,7 +19,7 @@ type AppContext = { timestamp: number; };
 const rules: SequenceRule<UserData, AppContext>[] = [
 	{
 		meta: {
-			name       : "UpperCaseName",
+			name       : "Uppercase Name",
 			description: { reason: "To unify the display format", target: "name", action: "Convert name to uppercase" }
 		},
 		process: {
@@ -40,97 +40,104 @@ console.log(result.data.name); // "ALICE"
 
 ## 2. Platform and Version Dependent Processing
 
-This example switches operations depending on the execution environment (Chrome/Firefox) or the application version.
+This example switches operations depending on the execution environment or data version.
 
 ### Notes
 
-The `SequenceProcessor` library itself does not contain built-in features to auto-detect browser environments (e.g., presence of the `chrome` object) or versions. This is by design to keep it platform-agnostic. **The caller (the application side) is responsible for automatically determining the environment or generating the environment detection object, and injecting it via the `context` parameter (the second argument of `process()`)**.
+The core `SequenceProcessor` library is platform-agnostic. Environment detection and version comparison are performed either inside `condition` or via domain-specific helper utilities (such as `configVersion.ts`), with any necessary environmental context supplied via `context`.
 
 ### Rule Definition Example
 
 ```typescript
-const rules: SequenceRule<Config, Context>[] = [
+import { isConfigVersionLess } from "@/assets/js/app/SequenceProcessor/config/utils/configVersion";
+import type { SequenceRule } from "@/assets/js/lib/SequenceProcessor/types";
+import type { Config, MigrationContext } from "@/assets/js/app/SequenceProcessor/config/types";
+
+const rules: SequenceRule<Config, MigrationContext>[] = [
 	{
 		meta: {
-			name       : "FirefoxSpecificFix",
-			description: { reason: "Fix behavior that occurs only on Firefox", action: "Enable specific flag" }
-		},
-		spec: {
-			platforms: ["firefox"],  // Run only when context.platform is "firefox"
-			lifecycle: {
-				introduced: "1.5.0",  // Apply starting from context.version 1.5.0
-				obsoleted : "2.0.0"   // Skip starting from context.version 2.0.0 (obsoleted)
-			}
+			name       : "Apply Version Patch",
+			description: { reason: "Update schema for configs earlier than 1.5.0", target: "config", action: "Add patch flag" }
 		},
 		process: {
-			condition: () => true,
-			execute  : ({ data }) => ({ ...data, firefoxFixApplied: true })
+			// Version check delegated to domain helper inside condition
+			condition: ({ data }) => isConfigVersionLess(data, "1.5.0", { fallbackVersion: "1.0.0" }),
+			execute  : ({ data }) => {
+				const next = cloneObject(data);
+				next.patchApplied = true;
+				return next;
+			}
 		}
 	}
 ];
 ```
 
-### Caller Example (Injecting Context)
+## 3. Error Handling and Pipeline Policies (`onError`)
+
+This example demonstrates how the pipeline handles errors using `onError: "abort"` (default) or `onError: "continue"`.
 
 ```typescript
-// 1. Caller determines the current environment or browser
-const currentPlatform = typeof browser !== "undefined" ? "firefox" : "chrome";
-const currentVersion  = "1.24.0";  // Dynamic version of the extension or app
+import { SequenceProcessor } from "@/assets/js/lib/SequenceProcessor";
+import type { SequenceRule } from "@/assets/js/lib/SequenceProcessor/types";
 
-// 2. Wrap results in a context object and pass it to the library
-const context = {
-	platform: currentPlatform,
-	version : currentVersion,
-	// Add additional external dependencies or states if needed
-};
+type Data = { count: number; step1?: boolean; step2?: boolean; };
 
-const result = await processor.process(currentData, context);
-```
-
-## 3. Error Handling and Rollback
-
-This example controls whether to roll back the entire process or continue when a specific rule fails.
-
-```typescript
-const rules: SequenceRule<Data, Context>[] = [
+const rules: SequenceRule<Data, void>[] = [
 	{
-		meta   : { name: "CriticalUpdate", description: { reason: "Mandatory update" } },
-		spec   : { critical: true },  // If this fails, the entire data is rolled back to the initial state
+		meta: { name: "Step One", description: { reason: "Initial step" } },
 		process: {
 			condition: () => true,
-			execute  : () => { throw new Error("Critical error"); }
+			execute: ({ data }) => ({ ...data, step1: true })
 		}
 	},
 	{
-		meta   : { name: "OptionalUpdate", description: { reason: "Optional update" } },
-		spec   : { critical: false },  // If this fails, only changes from this rule are discarded and processing continues
+		meta: { name: "Failing Step", description: { reason: "Step that throws error" } },
 		process: {
 			condition: () => true,
-			execute  : () => { throw new Error("Minor error"); }
+			execute: () => { throw new Error("Unexpected error occurred"); }
+		}
+	},
+	{
+		meta: { name: "Step Three", description: { reason: "Subsequent step" } },
+		process: {
+			condition: () => true,
+			execute: ({ data }) => ({ ...data, step2: true })
 		}
 	}
 ];
+
+const processor = new SequenceProcessor(rules);
+
+// Pattern A: "abort" (default) -> Completely rolls back to initial data, status is "failed"
+const abortResult = await processor.process({ count: 1 }, undefined, { onError: "abort" });
+console.log(abortResult.status); // "failed"
+console.log(abortResult.data);   // { count: 1 } (initial snapshot)
+
+// Pattern B: "continue" -> Discards Failing Step, applies Step 1 and Step 3, status is "partial_success"
+const continueResult = await processor.process({ count: 1 }, undefined, { onError: "continue" });
+console.log(continueResult.status); // "partial_success"
+console.log(continueResult.data);   // { count: 1, step1: true, step2: true }
 ```
 
-## 4. Bulk Loading Rules with `import.meta.glob`
+## 4. Bulk Loading Rules with `loadRules` and `import.meta.glob`
 
-This is the recommended pattern to automatically load and run multiple rule files in a directory.
+This is the recommended pattern to automatically load and validate multiple rule files in a directory.
 
 ```typescript
-// rules/index.ts
-import { loadRules } from "../../lib/SequenceProcessor/loadRules";
-import type { Config, Context } from "./types";
+// app/SequenceProcessor/config/rules/index.ts
+import { loadRules } from "@/assets/js/lib/SequenceProcessor/loadRules";
+import type { Config, MigrationContext } from "../types";
 
-// Import all *.rule.ts inside the directory synchronously
-const modules = import.meta.glob('./**/*.rule.ts', { eager: true });
-export const allRules = loadRules<Config, Context>(modules);
+// Import all *.rules.ts files inside the directory synchronously
+const modules = import.meta.glob("./**/*.rules.ts", { eager: true });
+export const allRules = loadRules<Config, MigrationContext>(modules);
 
 // main.ts
-import { SequenceProcessor } from "../lib/SequenceProcessor";
-import { allRules } from "./rules";
+import { SequenceProcessor } from "@/assets/js/lib/SequenceProcessor";
+import { allRules } from "@/assets/js/app/SequenceProcessor/config/rules";
 
 const processor = new SequenceProcessor(allRules);
-const result    = await processor.process(currentData, appContext);
+const result = await processor.process(currentConfig, migrationContext, { onError: "continue" });
 ```
 
 ## 5. Usage as Multi-Stage Validation
@@ -138,17 +145,21 @@ const result    = await processor.process(currentData, appContext);
 This example demonstrates using the library as a data integrity check pipeline rather than for transformations.
 
 ```typescript
+import { SequenceProcessor } from "@/assets/js/lib/SequenceProcessor";
+import type { SequenceRule } from "@/assets/js/lib/SequenceProcessor/types";
+
 type FormState = { email: string; acceptedTerms: boolean; };
+
 const rules: SequenceRule<FormState, void>[] = [
 	{
-		meta: { name: "CheckEmail", description: { reason: "Format check" } },
+		meta: { name: "Check Email", description: { reason: "Format check" } },
 		process: {
 			condition: ({ data }) => !data.email.includes("@"),
 			execute  : () => { throw new Error("Invalid Email"); }
 		}
 	},
 	{
-		meta: { name: "CheckTerms", description: { reason: "Terms acceptance check" } },
+		meta: { name: "Check Terms", description: { reason: "Terms acceptance check" } },
 		process: {
 			condition: ({ data }) => !data.acceptedTerms,
 			execute  : () => { throw new Error("Terms not accepted"); }
@@ -156,51 +167,49 @@ const rules: SequenceRule<FormState, void>[] = [
 	}
 ];
 
-// Set options.failFast = false to collect all validation errors at once
-const result = await processor.process(formData, undefined, { failFast: false });
-if (result.status === "failed") {
+const processor = new SequenceProcessor(rules);
+
+// Set onError: "continue" to collect all validation errors without halting at the first failure
+const result = await processor.process({ email: "invalid", acceptedTerms: false }, undefined, { onError: "continue" });
+if (result.status === "partial_success") {
 	console.log("Validation errors:", result.errors.map(e => e.error.message));
+	// Output: ["Invalid Email", "Terms not accepted"]
 }
 ```
 
-## 6. Sample Rule Set for Verification and Testing
+## 6. Sample Rule Sets for Verification and Testing
 
-This is a sample rule set for verifying the basic operations of the library (adding, deleting, overwriting, and moving properties, as well as conditional skipping). It provides three patterns: synchronous, asynchronous, and mixed.
+Sample rule sets for verifying library operations (adding, deleting, rewriting, moving properties, and conditional skipping) are provided in synchronous, asynchronous, and mixed implementations.
 
-**Note:** Thanks to internal asynchronous resolution control (sequential execution), these three patterns (synchronous, asynchronous, mixed) are guaranteed to **behave and yield exactly the same final processed object**. Select the implementation pattern that best suits your environment and requirements.
+**Note:** Thanks to internal asynchronous resolution control (sequential execution), these three patterns (synchronous, asynchronous, mixed) are guaranteed to **produce identical final processed objects**.
 
-These samples are defined under `doc/code/` and can be used as a starting point for verifying operations during development.
+These samples are defined under `doc/code/` (`syncRules.ts`, `asyncRules.ts`, `mixedRules.ts`).
 
 ### Rule Set Import and Execution Example
 
 ```typescript
-import { SequenceProcessor } from "../lib/SequenceProcessor";
-// Import the pattern you wish to verify
-import { syncRules }  from "../lib/SequenceProcessor/doc/code/syncRules";
-// import { asyncRules } from "../lib/SequenceProcessor/doc/code/asyncRules";
-// import { mixedRules } from "../lib/SequenceProcessor/doc/code/mixedRules";
+import { SequenceProcessor } from "@/assets/js/lib/SequenceProcessor";
+import { syncRules } from "@/assets/js/lib/SequenceProcessor/doc/code/syncRules";
 
 const processor = new SequenceProcessor(syncRules);
 
-// Test data
 const testData = {
 	status     : "initial",
 	toBeDeleted: "existing_value",
 	oldLocation: "data_to_move"
 };
 
-// Execution (context can include version info and platform)
-const result = await processor.process(testData, { version: "1.24.0", platform: "chrome" });
+const result = await processor.process(testData);
 
 console.log(result.data);
 /*
-Expected output (the result is identical whichever you execute: syncRules, asyncRules, or mixedRules):
+Expected output:
 {
-	status     : "updated",      // Successfully rewritten (statusAsync / statusMixed for async/mixed)
-	addedProp  : "sync_value",   // Successfully added (addedPropAsync / addedPropMixed for async/mixed)
-	newLocation: "data_to_move"  // Successfully moved (newLocationAsync / newLocationMixed for async/mixed)
+	status     : "updated",      // Successfully rewritten
+	addedProp  : "sync_value",   // Successfully added
+	newLocation: "data_to_move"  // Successfully moved
 	// toBeDeleted... has been deleted
-	// skippedProp... does not exist (successfully skipped)
+	// skippedProp... does not exist (spec.enabled: false successfully skipped)
 }
 */
 ```
