@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 - The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.28.0] - 2026-08-28
+
+### Changed
+
+- Enhanced settings migration and processing through redesigned internal libraries, improving overall extension stability and reliability when updating configurations and saving preferences.
+- Improved version comparison and validation logic for settings migration, ensuring safer and more accurate configuration transitions across updates.
+
 ## [1.27.0] - 2026-08-12
 
 ### Added
