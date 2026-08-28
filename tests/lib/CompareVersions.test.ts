@@ -69,6 +69,22 @@ const testData = {
 		{ name: "should throw error if input2 is undefined", input: [ "1.0.0", undefined ] },
 		{ name: "should throw error if input is an object", input: [ {}, "1.0.0" ] },
 		{ name: "should throw error for completely invalid string", input: [ "invalid", "1.0.0" ] }
+	],
+	isValidSemVer: [
+		{ name: "should return true for valid 3-segment semver string", input: "1.0.0", expected: true },
+		{ name: "should return true for semver with v prefix", input: "v1.2.3", expected: true },
+		{ name: "should return true for semver with spaces", input: "  1.0.0  ", expected: true },
+		{ name: "should return true for semver with prerelease tag", input: "1.0.0-alpha.1", expected: true },
+		{ name: "should return true for semver with build metadata", input: "1.0.0+20130313144700", expected: true },
+		{ name: "should return false for partial 2-segment version", input: "1.0", expected: false },
+		{ name: "should return false for single digit number string", input: "1", expected: false },
+		{ name: "should return false for 4-segment version string", input: "1.0.0.0", expected: false },
+		{ name: "should return false for number input", input: 1, expected: false },
+		{ name: "should return false for null", input: null, expected: false },
+		{ name: "should return false for undefined", input: undefined, expected: false },
+		{ name: "should return false for empty string", input: "", expected: false },
+		{ name: "should return false for object", input: {}, expected: false },
+		{ name: "should return false for invalid string", input: "invalid", expected: false }
 	]
 } as const satisfies Record<string, readonly CompareVersionsTestCase[]>;
 
@@ -108,6 +124,12 @@ describe("CompareVersions (lib)", () => {
 	describe("eq (Equal)", () => {
 		TestRunner.success(testData.eq, null, (input) => {
 			return CompareVersions.eq(input[0] as IntentionalAnyForValidation, input[1] as IntentionalAnyForValidation);
+		});
+	});
+
+	describe("isValidSemVer (Semantic Versioning Validation)", () => {
+		TestRunner.success(testData.isValidSemVer, null, (input) => {
+			return CompareVersions.isValidSemVer(input as IntentionalAnyForValidation);
 		});
 	});
 

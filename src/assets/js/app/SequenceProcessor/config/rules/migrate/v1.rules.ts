@@ -2,12 +2,12 @@
  * Sequence rule definitions for the v1 series of settings.
  *
  * @file
- * @lastModified 2026-07-02
+ * @lastModified 2026-08-25
  */
 
 // Import Module
-import { cloneObject }     from "@/assets/js/lib/CloneObject";
-import { CompareVersions } from "@/assets/js/lib/CompareVersions";
+import { cloneObject }         from "@/assets/js/lib/CloneObject";
+import { isConfigVersionLess } from "@/assets/js/app/SequenceProcessor/config/utils/configVersion";
 
 // Import Object
 import { define } from "@/assets/js/define";
@@ -20,12 +20,12 @@ import type { SequenceRule } from "@/assets/js/lib/SequenceProcessor/types";
  * An array that defines the configuration sequence rules.
  * Each rule encapsulates the conditions and execution logic for applying specific configuration changes.
  *
- * @see {@link ../../../../lib/SequenceProcessor/doc/SequenceRule.md}
+ * @see {@link ../../../../../lib/SequenceProcessor/doc/SequenceRule.md}
  */
 export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	{
 		meta: {
-			name       : "RenameFilteringEnable",
+			name       : "Rename Filtering Enable",
 			author     : "From E",
 			authored   : "2025-01-29",
 			version    : "0.7.0",
@@ -35,13 +35,12 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Copy the value of config.Filtering.enable to new config.Filtering.Copy.enable and config.Filtering.Paste.enable properties, then delete config.Filtering.enable."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "0.7.0" }
-		},
 		order: 1,
 		process: {
-			condition: ({ data }) => Object.hasOwn(data?.Filtering ?? {}, "enable"),
-			execute  : ({ data }) => {
+			condition: ({ data }) => {
+				return Object.hasOwn(data?.Filtering ?? {}, "enable");
+			},
+			execute: ({ data }) => {
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const newData = cloneObject(data) as any;
 
@@ -60,7 +59,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "FixFormatMimetypeTypo",
+			name       : "Fix Format Mimetype Typo",
 			author     : "From E",
 			authored   : "2025-07-11",
 			version    : "1.0.0",
@@ -70,13 +69,12 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Fix the property name from minetype to mimetype, copy the value of minetype, and then delete minetype."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "1.0.0" }
-		},
 		order: 2,
 		process: {
-			condition: ({ data }) => Object.hasOwn(data.Format, "minetype"),
-			execute  : ({ data }) => {
+			condition: ({ data }) => {
+				return Object.hasOwn(data.Format, "minetype");
+			},
+			execute: ({ data }) => {
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const newData = cloneObject(data) as any;
 
@@ -94,7 +92,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddTabCustomDelayDefault",
+			name       : "Add Tab Custom Delay Default",
 			author     : "From E",
 			authored   : "2025-08-01",
 			version    : "1.0.0",
@@ -104,13 +102,12 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Add default values if config.Tab.customDelay does not exist."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "1.0.0" }
-		},
 		order: 3,
 		process: {
-			condition: ({ data, context }) => !Object.hasOwn(data?.Tab ?? {}, "customDelay") && !!context.Tab?.customDelay,
-			execute  : ({ data, context }) => {
+			condition: ({ data, context }) => {
+				return !Object.hasOwn(data?.Tab ?? {}, "customDelay") && !!context.Tab?.customDelay;
+			},
+			execute: ({ data, context }) => {
 				const newData = cloneObject(data);
 
 				// Add property & apply default value
@@ -126,7 +123,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "RenameUnixtimeToTimestamp",
+			name       : "Rename Unixtime To Timestamp",
 			author     : "From E",
 			authored   : "2025-10-04",
 			version    : "1.4.0",
@@ -136,13 +133,12 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Copy the value of the unixtime property to timestamp, then delete the unixtime property."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "1.4.0" }
-		},
 		order: 4,
 		process: {
-			condition: ({ data }) => Object.hasOwn(data.Information.date, "unixtime"),
-			execute  : ({ data }) => {
+			condition: ({ data }) => {
+				return Object.hasOwn(data.Information.date, "unixtime");
+			},
+			execute: ({ data }) => {
 				const newData  = cloneObject(data);
 
 				// Migration
@@ -160,7 +156,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "RemoveLegacyCustomDelayUrl",
+			name       : "Remove Legacy Custom Delay Url",
 			author     : "From E",
 			authored   : "2025-10-07",
 			version    : "1.5.0",
@@ -170,23 +166,10 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Delete the `url` property if the configuration version is v1.4.0 or earlier and the custom delay list contains it."
 			}
 		},
-		spec: {
-			// Note: No `obsoleted` is set because the condition itself checks the saved config version (data.Information.version),
-			// so this rule should remain eligible for all future extension versions.
-			lifecycle: { introduced: "1.5.0" }
-		},
 		order: 5,
 		process: {
 			condition: ({ data }) => {
-				let isTargetVersion = false;
-
-				try {
-					const configVersion = data.Information?.version ?? "1.0.0";
-					isTargetVersion = CompareVersions.lte(configVersion, "1.4.0");
-				} catch (error) {
-					console.error("ERROR(sequence): rule error: failed to compare versions", { error });
-				}
-
+				const isTargetVersion      = isConfigVersionLess(data, "1.4.0", { orEqual: true, fallbackVersion: "1.0.0" });
 				const hasUrlPropertyInList = data.Tab?.customDelay?.list?.some(item => Object.hasOwn(item, "url")) ?? false;
 
 				return isTargetVersion && hasUrlPropertyInList;
@@ -213,7 +196,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddTaskControlDefault",
+			name       : "Add Task Control Default",
 			author     : "From E",
 			authored   : "2025-10-18",
 			version    : "1.8.0",
@@ -223,13 +206,12 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Add default values if config.Tab.TaskControl does not exist."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "1.8.0" }
-		},
 		order: 6,
 		process: {
-			condition: ({ data, context }) => !Object.hasOwn(data?.Tab ?? {}, "TaskControl") && !!context.Tab?.TaskControl,
-			execute  : ({ data, context }) => {
+			condition: ({ data, context }) => {
+				return !Object.hasOwn(data?.Tab ?? {}, "TaskControl") && !!context.Tab?.TaskControl;
+			},
+			execute: ({ data, context }) => {
 				const newData = cloneObject(data);
 
 				// Add property & apply default value
@@ -245,7 +227,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "RestructureFilteringSettings",
+			name       : "Restructure Filtering Settings",
 			author     : "From E",
 			authored   : "2025-11-01",
 			version    : "1.12.0",
@@ -255,13 +237,12 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Restructure Filtering settings into the new structure (Deduplicate and Protocol) and initialize Deduplicate settings."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "1.12.0" }
-		},
 		order: 7,
 		process: {
-			condition: ({ data }) => !Object.hasOwn(data?.Filtering ?? {}, "Deduplicate"),
-			execute  : ({ data, context }) => {
+			condition: ({ data }) => {
+				return !Object.hasOwn(data?.Filtering ?? {}, "Deduplicate");
+			},
+			execute: ({ data, context }) => {
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const newData = cloneObject(data) as any;
 
@@ -297,7 +278,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddBadgeDefault",
+			name       : "Add Badge Default",
 			author     : "From E",
 			authored   : "2025-11-10",
 			version    : "1.12.0",
@@ -307,13 +288,12 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "If config.Badge does not exist, add the property and apply default values."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "1.12.0" }
-		},
 		order: 8,
 		process: {
-			condition: ({ data, context }) => !Object.hasOwn(data, "Badge") && !!context.Badge,
-			execute  : ({ data, context }) => {
+			condition: ({ data, context }) => {
+				return !Object.hasOwn(data, "Badge") && !!context.Badge;
+			},
+			execute: ({ data, context }) => {
 				const newData = cloneObject(data);
 
 				// Add property & apply default value
@@ -329,7 +309,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddEnablePropertyToCustomDelay",
+			name       : "Add Enable Property To Custom Delay",
 			author     : "From E",
 			authored   : "2026-01-16",
 			version    : "1.18.0",
@@ -339,22 +319,13 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Add `enable: true` to each item in config.Tab.customDelay.list if the property is missing."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "1.18.0" }
-		},
 		order: 9,
 		process: {
 			condition: ({ data }) => {
-				const configVersion = data.Information?.version ?? "0.0.0";
-				try {
-					if (CompareVersions.gte(configVersion, "1.18.0")) {
-						return false;
-					}
-				} catch (error) {
-					console.error("ERROR(sequence): rule error: failed to compare versions", { error });
-					return false;
-				}
-				return data.Tab?.customDelay?.list?.some(item => !(Object.hasOwn(item, "enable") && typeof item.enable === "boolean")) ?? false;
+				const isTargetVersion = isConfigVersionLess(data, "1.18.0", { fallbackVersion: "0.0.0" });
+				const hasMissingFlag  = data.Tab?.customDelay?.list?.some(item => !(Object.hasOwn(item, "enable") && typeof item.enable === "boolean")) ?? false;
+
+				return isTargetVersion && hasMissingFlag;
 			},
 			execute: ({ data }) => {
 				const newData = cloneObject(data);
@@ -372,7 +343,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddLogLevelDefault",
+			name       : "Add Log Level Default",
 			author     : "From E",
 			authored   : "2026-02-01",
 			version    : "1.20.0",
@@ -382,13 +353,12 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Add the default value `warn` if config.Debug.loglevel does not exist."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "1.20.0" }
-		},
 		order: 10,
 		process: {
-			condition: ({ data, context }) => !Object.hasOwn(data?.Debug ?? {}, "loglevel") && !!context.Debug?.loglevel,
-			execute  : ({ data, context }) => {
+			condition: ({ data, context }) => {
+				return !Object.hasOwn(data?.Debug ?? {}, "loglevel") && !!context.Debug?.loglevel;
+			},
+			execute: ({ data, context }) => {
 				const newData = cloneObject(data);
 
 				// Add property & apply default value
@@ -404,7 +374,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddMethodLabelDefault",
+			name       : "Add Method Label Default",
 			author     : "From E",
 			authored   : "2026-02-03",
 			version    : "1.20.0",
@@ -414,17 +384,16 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Add the default value `true` if config.Debug.methodLabel does not exist."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "1.20.0" }
-		},
 		order: 11,
 		process: {
-			condition: ({ data, context }) => !Object.hasOwn(data?.Debug ?? {}, "methodLabel") && context.Debug?.methodLabel !== undefined,
-			execute  : ({ data, context }) => {
+			condition: ({ data, context }) => {
+				return !Object.hasOwn(data?.Debug ?? {}, "methodLabel") && context.Debug?.methodLabel !== undefined;
+			},
+			execute: ({ data, context }) => {
 				const newData = cloneObject(data);
 
 				// Add property & apply default value
-				if (context.Debug?.methodLabel) {
+				if (context.Debug?.methodLabel !== undefined) {
 					newData.Debug.methodLabel = context.Debug.methodLabel;
 				}
 
@@ -436,7 +405,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddCountPropertyToCustomDelay",
+			name       : "Add Count Property To Custom Delay",
 			author     : "From E",
 			authored   : "2026-05-16",
 			version    : "1.21.0",
@@ -446,15 +415,14 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Add `count: TabOpenCustomDelayApplyFrom` (= 2) to each item if the property is missing."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "1.21.0" }
-		},
 		order: 12,
 		process: {
-			condition: ({ data }) => data.Tab?.customDelay?.list?.some(
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				(item: any) => !Object.hasOwn(item, "count")
-			) ?? false,
+			condition: ({ data }) => {
+				return data.Tab?.customDelay?.list?.some(
+					// eslint-disable-next-line @typescript-eslint/no-explicit-any
+					(item: any) => !Object.hasOwn(item, "count")
+				) ?? false;
+			},
 			execute: ({ data }) => {
 				const newData = cloneObject(data);
 				if (newData.Tab?.customDelay?.list) {
@@ -472,7 +440,7 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 	},
 	{
 		meta: {
-			name       : "AddKeyBindingsDefault",
+			name       : "Add Key Bindings Default",
 			author     : "From E",
 			authored   : "2026-05-27",
 			version    : "1.24.0",
@@ -482,13 +450,12 @@ export const rules: SequenceRule<Config, Partial<Config>>[] = [
 				action: "Initialize KeyBindings with default values for PopupMenu actions."
 			}
 		},
-		spec: {
-			lifecycle: { introduced: "1.24.0" }
-		},
 		order: 13,
 		process: {
-			condition: ({ data, context }) => !Object.hasOwn(data, "KeyBindings") && !!context.KeyBindings,
-			execute  : ({ data, context }) => {
+			condition: ({ data, context }) => {
+				return !Object.hasOwn(data, "KeyBindings") && !!context.KeyBindings;
+			},
+			execute: ({ data, context }) => {
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const newData = cloneObject(data) as any;
 

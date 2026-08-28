@@ -1,4 +1,4 @@
-import { cloneObject } from "../../../CloneObject";
+import { cloneObject } from "@/assets/js/lib/CloneObject";
 import type { SequenceRule } from "../../types";
 
 /**
@@ -13,7 +13,7 @@ export type VerificationData = Record<string, any>;
 export const syncRules: SequenceRule<VerificationData>[] = [
 	{
 		meta: {
-			name       : "SyncAddProperty",
+			name       : "Sync Add Property",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Adding a property (Synchronous)",
@@ -25,8 +25,10 @@ export const syncRules: SequenceRule<VerificationData>[] = [
 		},
 		order  : 10,
 		process: {
-			condition: ({ data }) => !Object.hasOwn(data, "addedProp"),
-			execute  : ({ data }) => {
+			condition: ({ data }) => {
+				return !Object.hasOwn(data, "addedProp");
+			},
+			execute: ({ data }) => {
 				const next = cloneObject(data);
 				next.addedProp = "sync_value";
 				return next;
@@ -35,7 +37,7 @@ export const syncRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "SyncDeleteProperty",
+			name       : "Sync Delete Property",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Deleting a property (Synchronous)",
@@ -47,8 +49,10 @@ export const syncRules: SequenceRule<VerificationData>[] = [
 		},
 		order  : 20,
 		process: {
-			condition: ({ data }) => Object.hasOwn(data, "toBeDeleted"),
-			execute  : ({ data }) => {
+			condition: ({ data }) => {
+				return Object.hasOwn(data, "toBeDeleted");
+			},
+			execute: ({ data }) => {
 				const next = cloneObject(data);
 				delete next.toBeDeleted;
 				return next;
@@ -57,7 +61,7 @@ export const syncRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "SyncRewriteProperty",
+			name       : "Sync Rewrite Property",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Modifying a property value (Synchronous)",
@@ -69,8 +73,10 @@ export const syncRules: SequenceRule<VerificationData>[] = [
 		},
 		order  : 30,
 		process: {
-			condition: ({ data }) => data.status === "initial",
-			execute  : ({ data }) => {
+			condition: ({ data }) => {
+				return data.status === "initial";
+			},
+			execute: ({ data }) => {
 				const next = cloneObject(data);
 				next.status = "updated";
 				return next;
@@ -79,7 +85,7 @@ export const syncRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "SyncMoveProperty",
+			name       : "Sync Move Property",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Moving a property (Synchronous)",
@@ -91,8 +97,10 @@ export const syncRules: SequenceRule<VerificationData>[] = [
 		},
 		order  : 40,
 		process: {
-			condition: ({ data }) => Object.hasOwn(data, "oldLocation"),
-			execute  : ({ data }) => {
+			condition: ({ data }) => {
+				return Object.hasOwn(data, "oldLocation");
+			},
+			execute: ({ data }) => {
 				const next = cloneObject(data);
 				next.newLocation = next.oldLocation;
 				delete next.oldLocation;
@@ -102,7 +110,7 @@ export const syncRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "SyncSkipPropertyAdd",
+			name       : "Sync Skip Property Add",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Skipping rule execution (Synchronous)",
@@ -117,8 +125,10 @@ export const syncRules: SequenceRule<VerificationData>[] = [
 		},
 		order  : 50,
 		process: {
-			condition: () => true,
-			execute  : ({ data }) => {
+			condition: () => {
+				return true;
+			},
+			execute: ({ data }) => {
 				const next = cloneObject(data);
 				next.skippedProp = "should_not_exist";
 				return next;
