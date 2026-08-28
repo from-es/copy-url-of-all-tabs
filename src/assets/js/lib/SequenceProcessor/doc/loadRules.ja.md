@@ -1,6 +1,6 @@
 # `loadRules` ユーティリティ動作仕様
 
-**最終更新日:** 2026年6月20日
+**最終更新日:** 2026年8月27日
 
 ## 概要
 
@@ -14,13 +14,13 @@
 
 - 配列形式のルールをそのまま受け取るか、あるいは `import.meta.glob` で取得したモジュール群から `rules` エクスポートを抽出してフラットな配列にします。
 
-### 2. ルールの検証 (`partitionRules`)
+### 2. ルールの検証 (`validateRules`)
 
 すべてのルールオブジェクトに対し、構造と型が正しいかを厳密にチェックします。
 - **必須チェック:** `meta.name`, `meta.description.reason`, `process.condition`, `process.execute` が存在し、正しい型であること。
-- **形式チェック:** `spec` や `order` が存在する場合、その構造が定義に従っていること。
-  - `spec.lifecycle` が定義されている場合、その内部の `introduced` や `obsoleted` が文字列であることを検証します。
-- 不正なルールが見つかった場合、すべてのエラー内容を詳細に含んだ `Error` をスローします。
+- **スペックチェック:** `spec` が存在する場合、`spec.enabled` が boolean であること。
+- **オーダーチェック:** `order` が存在する場合、`order` が有効な数値（`!Number.isNaN(order)`）であること。
+- **簡潔なエラーレポート:** 不正なルールが見つかった場合、ルール単位のエラー要約（`{ ruleName, errors }`）を含んだ詳細な `Error` をスローします。
 
 ### 3. 重複チェック (`checkForDuplicateOrders`)
 
@@ -46,17 +46,17 @@
 
 ## 基本的な使い方
 
-通常、ルールを集約するファイル内で `import.meta.glob` と組み合わせて使用します。
+通常、ドメインのルールを集約するファイル内で `import.meta.glob` と組み合わせて使用します。
 
 ```typescript
-// rules/index.ts
-import { loadRules } from "../../lib/SequenceProcessor/loadRules";
-import type { Config, Context } from "../../types";
+// app/SequenceProcessor/config/rules/index.ts
+import { loadRules } from "@/assets/js/lib/SequenceProcessor/loadRules";
+import type { Config, MigrationContext } from "../types";
 
-// 同期的にインポート
-const modules = import.meta.glob('./*.rule.ts', { eager: true });
+// サブディレクトリ内のマイグレーションルールを同期的にインポート
+const modules = import.meta.glob("./migrate/*.rules.ts", { eager: true });
 
-export const sequenceRules = loadRules<Config, Context>(modules);
+export const migrationRules = loadRules<Config, MigrationContext>(modules);
 ```
 
 ---

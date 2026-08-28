@@ -1,12 +1,12 @@
 # `loadRules` Utility Specification
 
-**Last Updated:** June 20, 2026
+**Last Updated:** August 27, 2026
 
 ## Overview
 
 The `loadRules` utility reads rules from multiple sources (either directly as an array or as a module map via `import.meta.glob`), validates and sorts them, and formats them for use by `SequenceProcessor`.
 
-It is designed with a Fail-Fast philosophy, catching issues during load time rather than runtime if a developer defines an invalid rule.
+It is designed with a Fail-Fast philosophy, catching configuration errors during load time rather than runtime if a developer defines an invalid rule.
 
 ## Key Features
 
@@ -14,13 +14,13 @@ It is designed with a Fail-Fast philosophy, catching issues during load time rat
 
 - Accepts rules in array format directly, or extracts the `rules` export from a set of modules retrieved via `import.meta.glob` to create a flattened array.
 
-### 2. Rule Validation (`partitionRules`)
+### 2. Rule Validation (`validateRules`)
 
 Strictly checks the structure and types of all rule objects.
-- **Required Fields Validation:** Verifies that `meta.name`, `meta.description.reason`, `process.condition`, and `process.execute` are present and have the correct type.
-- **Structure Validation:** If `spec` or `order` are defined, verifies that their structures comply with the schema definitions.
-  - If `spec.lifecycle` is defined, validates that its internal `introduced` and `obsoleted` fields are strings.
-- Throws a detailed `Error` containing all accumulated validation messages if any invalid rules are found.
+- **Required Fields Validation:** Verifies that `meta.name`, `meta.description.reason`, `process.condition`, and `process.execute` are present and have the correct function/string types.
+- **Specification Validation:** If `spec` is defined, validates that `spec.enabled` is a boolean.
+- **Order Validation:** If `order` is defined, validates that `order` is a valid number (`!Number.isNaN(order)`).
+- **Concise Error Reporting:** If any invalid rules are found, throws a descriptive `Error` summarizing issues per rule (`{ ruleName, errors }`).
 
 ### 3. Duplication Check (`checkForDuplicateOrders`)
 
@@ -46,17 +46,17 @@ Strictly checks the structure and types of all rule objects.
 
 ## Basic Usage
 
-Typically combined with `import.meta.glob` in the file that aggregates rules.
+Typically combined with `import.meta.glob` in the file that aggregates rules for a domain.
 
 ```typescript
-// rules/index.ts
-import { loadRules } from "../../lib/SequenceProcessor/loadRules";
-import type { Config, Context } from "../../types";
+// app/SequenceProcessor/config/rules/index.ts
+import { loadRules } from "@/assets/js/lib/SequenceProcessor/loadRules";
+import type { Config, MigrationContext } from "../types";
 
-// Synchronous import
-const modules = import.meta.glob('./*.rule.ts', { eager: true });
+// Synchronous import of all migration rules in subdirectories
+const modules = import.meta.glob("./migrate/*.rules.ts", { eager: true });
 
-export const sequenceRules = loadRules<Config, Context>(modules);
+export const migrationRules = loadRules<Config, MigrationContext>(modules);
 ```
 
 ---

@@ -110,7 +110,7 @@ export const asyncRules: SequenceRule<VerificationData>[] = [
 	},
 	{
 		meta: {
-			name       : "Async Skip Property Add Skip Property Add",
+			name       : "Async Skip Property Add",
 			author     : "Verification Suite",
 			description: {
 				reason: "Verification: Skipping rule execution (Asynchronous)",
