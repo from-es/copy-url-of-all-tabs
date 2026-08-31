@@ -1,4 +1,4 @@
-/* eslint-disable import/group-exports */
+/* eslint-disable import-x/group-exports */
 
 export const Regex = {
 	url: {

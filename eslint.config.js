@@ -3,7 +3,7 @@ import json from "@eslint/json";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 import svelte from "eslint-plugin-svelte";
-import importPlugin from "eslint-plugin-import";
+import importX from "eslint-plugin-import-x";
 import jsdoc from "eslint-plugin-jsdoc";
 
 import markdownlint from "eslint-plugin-markdownlint";
@@ -120,12 +120,12 @@ const customRules = [
 			"**/*.svelte.js"
 		],
 		plugins: {
-			import: importPlugin,
-			jsdoc : jsdoc
+			"import-x": importX,
+			jsdoc     : jsdoc
 		},
 		settings: {
 			// Import 関連
-			"import/internal-regex": "^@/",  // tsconfig.json で定義した "@/" エイリアスを "internal" グループとして識別する
+			"import-x/internal-regex": "^@/",  // tsconfig.json で定義した "@/" エイリアスを "internal" グループとして識別する
 
 			// jsdoc 関連
 			"jsdoc": {
@@ -187,7 +187,7 @@ const customRules = [
 			"space-unary-ops"      : [ 2, { "words": true, "nonwords": false } ],      // words 単項演算子の後と nonwords 単項演算子の前後のスペースに関する一貫性を強制
 
 			// Import
-			"import/order": [
+			"import-x/order": [
 				"error", {
 					"groups": [
 						"builtin",   // Node.js 組み込みモジュール
@@ -225,11 +225,11 @@ const customRules = [
 					"newlines-between": "ignore"        // グループ毎の改行ルールは無効化（カテゴリ分けの為の空行を許可）
 				}
 			],
-			"import/newline-after-import": "error",  // 最後の import の後に空行を強制
+			"import-x/newline-after-import": "error",  // 最後の import の後に空行を強制
 
 			// Export
-			"import/group-exports": "error",  // export を一箇所にまとめる
-			"import/exports-last" : "error",  // export をファイル末尾に配置する
+			"import-x/group-exports": "error",  // export を一箇所にまとめる
+			"import-x/exports-last" : "error",  // export をファイル末尾に配置する
 
 			// JSDoc: JSDoc ブロック内の アスタリスク（*）の縦の揃え
 			"jsdoc/check-alignment": "warn",
@@ -329,8 +329,8 @@ const customRules = [
 			// テスト内のヘルパー関数等では JSDoc を必須としない
 			"jsdoc/require-jsdoc": "off",
 			// テストの可読性を優先し、export の位置やまとめ方の制約を緩和
-			"import/group-exports": "off",
-			"import/exports-last" : "off"
+			"import-x/group-exports": "off",
+			"import-x/exports-last" : "off"
 		}
 	}
 ];
@@ -464,7 +464,7 @@ export default [
 			"**/*.svelte"
 		],
 		plugins: {
-			import: importPlugin
+			"import-x": importX
 		},
 		rules: {
 			"no-unused-vars": "off",                       // TypeScript では @typescript-eslint/no-unused-vars を使用するため無効化
@@ -472,7 +472,7 @@ export default [
 			"@typescript-eslint/no-explicit-any": "warn",  // any 型の使用を許可しない (例外的に警告)
 
 			// TypeScript 用の import ルール設定
-			"import/no-unresolved": "off",  // TypeScript が解決するため無効化
+			"import-x/no-unresolved": "off",  // TypeScript が解決するため無効化
 		}
 	}
 ];
