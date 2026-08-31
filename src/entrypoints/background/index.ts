@@ -20,7 +20,7 @@ import { handleOpenURLs }   from "./lib/openUrlsHandler";
 import type { Config }           from "@/assets/js/types";
 import type { ExtensionMessage } from "@/assets/js/types";
 
-// eslint-disable-next-line import/exports-last
+// eslint-disable-next-line import-x/exports-last
 export default defineBackground({
 	// Set manifest options
 	persistent: false,
