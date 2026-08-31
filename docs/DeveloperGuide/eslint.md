@@ -11,7 +11,7 @@ We use [ESLint](https://eslint.org/) to statically analyze our code to quickly f
 Our setup includes:
 - **TypeScript Support**: Uses `typescript-eslint` to lint TypeScript code.
 - **Svelte Support**: Uses `eslint-plugin-svelte` for Svelte components.
-- **Import/Export Normalization**: Uses `eslint-plugin-import` to organize dependencies and consolidate exports.
+- **Import/Export Normalization**: Uses `eslint-plugin-import-x` to organize dependencies and consolidate exports.
 - **JSDoc Normalization**: Uses `eslint-plugin-jsdoc` to maintain documentation quality and consistency.
 - **Pre-defined Rules**: Extends recommended rule sets from ESLint, TypeScript ESLint, and Svelte plugins.
 - **Custom Rules**: Defines a specific set of custom rules to enforce our coding style.
@@ -81,7 +81,7 @@ Our configuration (`eslint.config.js`) enforces a strict and consistent coding s
 
 To clarify code dependencies and improve the visibility of public interfaces, we have introduced import order normalization and export consolidation/placement rules.
 
-### Import Order (import/order)
+### Import Order (import-x/order)
 
 Import declarations must be written in the following group order (automatically sorted by ESLint). The order within groups is also fixed, and empty lines are allowed between categories.
 
@@ -95,7 +95,7 @@ Import declarations must be written in the following group order (automatically 
 4.  **Objects (object)**: Variable, object, and constant definitions
 5.  **Type Definitions (type)**: Declarations using `import type`
 
-### Export Consolidation and Placement (import/group-exports, import/exports-last)
+### Export Consolidation and Placement (import-x/group-exports, import-x/exports-last)
 
 - **Export Consolidation**: `export` declarations should not be written individually within a file but should be consolidated in one place whenever possible.
 - **Placement at End of File**: To allow for quick identification of the interfaces exposed by a file, export declarations should generally be placed at the end of the file.
