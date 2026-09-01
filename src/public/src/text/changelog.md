@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 - The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.28.1] - 2026-09-01
+
+### Fixed
+
+- Fixed an issue in the options page where an error notification was incorrectly displayed when canceling the configuration file import dialog.
+
+### Security
+
+- Updated internal dependencies to address known security vulnerabilities and improve overall extension stability.
+
 ## [1.28.0] - 2026-08-28
 
 ### Changed
