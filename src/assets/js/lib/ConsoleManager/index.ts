@@ -128,7 +128,7 @@ export class ConsoleManager {
 			const errorMessage    = "Failure: failed to update options due to invalid arguments in ConsoleManager.option";
 
 			originalConsole.error(errorMessage, { error });
-			throw new Error(errorMessage);
+			throw new Error(errorMessage, { cause: error });
 		}
 	}
 
@@ -338,8 +338,6 @@ export class ConsoleManager {
 	): { formatString: string; styleArgs: string[] } {
 		const { timestamp, timecoordinate, methodLabel } = ConsoleManager.#options;
 		const currentMethod                              = methodName as ConsoleMethod | GroupConsoleMethod;
-		const styleArgs: string[]                        = [];
-		let   formatString                               = "";
 		let   prefix                                     = "";
 
 		// Build the prefix string based on timestamp and methodLabel options.
@@ -353,15 +351,9 @@ export class ConsoleManager {
 		}
 		prefix = prefix.trim();
 
-		// Apply styling if the method is a target and there's a prefix to style.
-		if (isStylingAndTimestampTarget && prefix) {
-			const color = ConsoleManager.#methods[currentMethod];
-
-			formatString = `%c${prefix}`;
-			styleArgs.push(`color: ${color}`);
-		} else {
-			formatString = prefix;
-		}
+		const { formatString, styleArgs } = isStylingAndTimestampTarget && prefix
+			? { formatString: `%c${prefix}`, styleArgs: [ `color: ${ConsoleManager.#methods[currentMethod]}` ] }
+			: { formatString: prefix, styleArgs: [] };
 
 		return { formatString, styleArgs };
 	}
