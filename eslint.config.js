@@ -1,9 +1,11 @@
+import { defineConfig, globalIgnores } from "eslint/config";
+
 import js from "@eslint/js";
 import json from "@eslint/json";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 import svelte from "eslint-plugin-svelte";
-import importPlugin from "eslint-plugin-import";
+import importX from "eslint-plugin-import-x";
 import jsdoc from "eslint-plugin-jsdoc";
 
 import markdownlint from "eslint-plugin-markdownlint";
@@ -41,7 +43,7 @@ const lineBreakRules = {
 const customRulesLineBreakRules = [
 	//	HTML, CSS は .editorconfig で適用する為、こちらでは設定を行わない
 
-	// / Markdown: markdownlint ルールを適用
+	// Markdown: markdownlint ルールを適用
 	{
 		files: [
 			"**/*.md",
@@ -82,30 +84,6 @@ const customRulesLineBreakRules = [
 ];
 
 /**
- * プリセット設定配列のうち `files` が未指定のエントリにのみ、
- * デフォルトの対象ファイルパターンを補って返す。
- *
- * 背景: js.configs.recommended や svelte.configs.recommended 等の
- * プリセットには `files` を指定していないエントリが含まれることがあり、
- * flat config では `files` 未指定 = 全ファイル対象となってしまう。
- * これにより CSS/HTML/Markdown/JSON など非JS言語のファイルに対して
- * JS/Svelte 専用ルール（no-irregular-whitespace, svelte/comment-directive 等）が
- * 誤って適用され、パーサー/プロセッサ不整合によるクラッシュを引き起こす。
- * このユーティリティで、意図した範囲にのみ適用されるよう補正する。
- *
- * @param   {FlatConfig | FlatConfig[]} configs      - 補正対象のプリセット（単一 or 配列）
- * @param   {string[]}                  defaultFiles - files が無い場合に適用するパターン
- * @returns {FlatConfig[]}
- */
-const restrictFiles = (configs, defaultFiles) => {
-	const arr = Array.isArray(configs) ? configs : [ configs ];
-
-	return arr.map((cfg) => (
-		cfg.files ? cfg : { ...cfg, files: defaultFiles }
-	));
-};
-
-/**
  * Common Rules for js/mjs//ts/Svelte files
  *
  * @type {FlatConfig}
@@ -120,12 +98,12 @@ const customRules = [
 			"**/*.svelte.js"
 		],
 		plugins: {
-			import: importPlugin,
-			jsdoc : jsdoc
+			"import-x": importX,
+			jsdoc     : jsdoc
 		},
 		settings: {
 			// Import 関連
-			"import/internal-regex": "^@/",  // tsconfig.json で定義した "@/" エイリアスを "internal" グループとして識別する
+			"import-x/internal-regex": "^@/",  // tsconfig.json で定義した "@/" エイリアスを "internal" グループとして識別する
 
 			// jsdoc 関連
 			"jsdoc": {
@@ -187,7 +165,7 @@ const customRules = [
 			"space-unary-ops"      : [ 2, { "words": true, "nonwords": false } ],      // words 単項演算子の後と nonwords 単項演算子の前後のスペースに関する一貫性を強制
 
 			// Import
-			"import/order": [
+			"import-x/order": [
 				"error", {
 					"groups": [
 						"builtin",   // Node.js 組み込みモジュール
@@ -225,11 +203,11 @@ const customRules = [
 					"newlines-between": "ignore"        // グループ毎の改行ルールは無効化（カテゴリ分けの為の空行を許可）
 				}
 			],
-			"import/newline-after-import": "error",  // 最後の import の後に空行を強制
+			"import-x/newline-after-import": "error",  // 最後の import の後に空行を強制
 
 			// Export
-			"import/group-exports": "error",  // export を一箇所にまとめる
-			"import/exports-last" : "error",  // export をファイル末尾に配置する
+			"import-x/group-exports": "error",  // export を一箇所にまとめる
+			"import-x/exports-last" : "error",  // export をファイル末尾に配置する
 
 			// JSDoc: JSDoc ブロック内の アスタリスク（*）の縦の揃え
 			"jsdoc/check-alignment": "warn",
@@ -329,8 +307,8 @@ const customRules = [
 			// テスト内のヘルパー関数等では JSDoc を必須としない
 			"jsdoc/require-jsdoc": "off",
 			// テストの可読性を優先し、export の位置やまとめ方の制約を緩和
-			"import/group-exports": "off",
-			"import/exports-last" : "off"
+			"import-x/group-exports": "off",
+			"import-x/exports-last" : "off"
 		}
 	}
 ];
@@ -361,12 +339,14 @@ const customRulesForJSON = [
 
 
 
-/** @type {import('eslint').Linter.Config[]} */
-export default [
+export default defineConfig([
 	// Ignore certain files and directories
-	{
-		ignores: []
-	},
+	globalIgnores([
+		".output/**",
+		".wxt/**",
+		"coverage/**",
+		"material/**"
+	]),
 
 	// Config for Global Variables
 	{
@@ -379,32 +359,44 @@ export default [
 		}
 	},
 
-	// js.configs.recommended は files 未指定エントリを含むため、JS/TS/Svelte 系のみに限定する
-	...restrictFiles(js.configs.recommended, [
-		"**/*.js",
-		"**/*.mjs",
-		"**/*.ts",
-		"**/*.mts",
-		"**/*.svelte",
-		"**/*.svelte.js"
-	]),
+	// js.configs.recommended は files 未指定エントリを含むため、
+	// defineConfig() の extends + files（intersects 仕様）で JS/TS/Svelte 系のみに限定する
+	{
+		files: [
+			"**/*.js",
+			"**/*.mjs",
+			"**/*.ts",
+			"**/*.mts",
+			"**/*.svelte",
+			"**/*.svelte.js"
+		],
+		extends: [ js.configs.recommended ]
+	},
 
-	// tseslint.configs.recommended も files 未指定エントリ（@typescript-eslint/* ルール本体等）を含むため TS/Svelte 系のみに限定する
-	...restrictFiles(tseslint.configs.recommended, [
-		"**/*.ts",
-		"**/*.mts",
-		"**/*.cts",
-		"**/*.tsx",
-		"**/*.svelte",
-		"**/*.svelte.ts",
-	]),
+	// tseslint.configs.recommended も files 未指定エントリ（@typescript-eslint/* ルール本体等）を含むため、
+	// TS/Svelte 系のみに限定する
+	{
+		files: [
+			"**/*.ts",
+			"**/*.mts",
+			"**/*.cts",
+			"**/*.tsx",
+			"**/*.svelte",
+			"**/*.svelte.ts",
+		],
+		extends: [ tseslint.configs.recommended ]
+	},
 
-	// svelte.configs.recommended も files 未指定エントリ（comment-directive 等）を含むため .svelte のみに限定する
-	...restrictFiles(svelte.configs.recommended, [
-		"**/*.svelte",
-		"**/*.svelte.js",
-		"**/*.svelte.ts"
-	]),
+	// svelte.configs.recommended も files 未指定エントリ（comment-directive 等）を含むため、
+	// .svelte のみに限定する
+	{
+		files: [
+			"**/*.svelte",
+			"**/*.svelte.js",
+			"**/*.svelte.ts"
+		],
+		extends: [ svelte.configs.recommended ]
+	},
 
 	// Rules for TypeScript
 	{
@@ -464,7 +456,7 @@ export default [
 			"**/*.svelte"
 		],
 		plugins: {
-			import: importPlugin
+			"import-x": importX
 		},
 		rules: {
 			"no-unused-vars": "off",                       // TypeScript では @typescript-eslint/no-unused-vars を使用するため無効化
@@ -472,7 +464,7 @@ export default [
 			"@typescript-eslint/no-explicit-any": "warn",  // any 型の使用を許可しない (例外的に警告)
 
 			// TypeScript 用の import ルール設定
-			"import/no-unresolved": "off",  // TypeScript が解決するため無効化
+			"import-x/no-unresolved": "off",  // TypeScript が解決するため無効化
 		}
 	}
-];
+]);

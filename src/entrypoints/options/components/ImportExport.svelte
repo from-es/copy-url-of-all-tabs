@@ -83,6 +83,11 @@
 	async function importConfig(currentStatus: Status, mimetype: MimeType): Promise<void> {
 		const result = await ConfigManager.importFile(mimetype);
 
+		// Return early if the user canceled the file selection to avoid displaying an error notification.
+		if (typeof result?.isUserCancel === "boolean" && result.isUserCancel) {
+			return;
+		}
+
 		if (result.success) {
 			try {
 				const _config    = JSON.parse(result.content as string);

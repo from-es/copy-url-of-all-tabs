@@ -292,7 +292,7 @@ class ArgumentValidator {
 			try {
 				result = (validator as MimeTypeValidator)(input as string);
 			} catch (error) {
-				throw new TypeError(`ClipboardManager: invalid validator. Threw an exception for test input ${JSON.stringify(input)} — ${ArgumentValidator.getSafeErrorMessage(error)}`);
+				throw new TypeError(`ClipboardManager: invalid validator. Threw an exception for test input ${JSON.stringify(input)} — ${ArgumentValidator.getSafeErrorMessage(error)}`, { cause: error });
 			}
 
 			if (result !== expected) {
