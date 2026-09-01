@@ -1,3 +1,5 @@
+import { defineConfig, globalIgnores } from "eslint/config";
+
 import js from "@eslint/js";
 import json from "@eslint/json";
 import globals from "globals";
@@ -41,7 +43,7 @@ const lineBreakRules = {
 const customRulesLineBreakRules = [
 	//	HTML, CSS は .editorconfig で適用する為、こちらでは設定を行わない
 
-	// / Markdown: markdownlint ルールを適用
+	// Markdown: markdownlint ルールを適用
 	{
 		files: [
 			"**/*.md",
@@ -80,30 +82,6 @@ const customRulesLineBreakRules = [
 		}
 	}
 ];
-
-/**
- * プリセット設定配列のうち `files` が未指定のエントリにのみ、
- * デフォルトの対象ファイルパターンを補って返す。
- *
- * 背景: js.configs.recommended や svelte.configs.recommended 等の
- * プリセットには `files` を指定していないエントリが含まれることがあり、
- * flat config では `files` 未指定 = 全ファイル対象となってしまう。
- * これにより CSS/HTML/Markdown/JSON など非JS言語のファイルに対して
- * JS/Svelte 専用ルール（no-irregular-whitespace, svelte/comment-directive 等）が
- * 誤って適用され、パーサー/プロセッサ不整合によるクラッシュを引き起こす。
- * このユーティリティで、意図した範囲にのみ適用されるよう補正する。
- *
- * @param   {FlatConfig | FlatConfig[]} configs      - 補正対象のプリセット（単一 or 配列）
- * @param   {string[]}                  defaultFiles - files が無い場合に適用するパターン
- * @returns {FlatConfig[]}
- */
-const restrictFiles = (configs, defaultFiles) => {
-	const arr = Array.isArray(configs) ? configs : [ configs ];
-
-	return arr.map((cfg) => (
-		cfg.files ? cfg : { ...cfg, files: defaultFiles }
-	));
-};
 
 /**
  * Common Rules for js/mjs//ts/Svelte files
@@ -361,12 +339,14 @@ const customRulesForJSON = [
 
 
 
-/** @type {import('eslint').Linter.Config[]} */
-export default [
+export default defineConfig([
 	// Ignore certain files and directories
-	{
-		ignores: []
-	},
+	globalIgnores([
+		".output/**",
+		".wxt/**",
+		"coverage/**",
+		"material/**"
+	]),
 
 	// Config for Global Variables
 	{
@@ -379,32 +359,44 @@ export default [
 		}
 	},
 
-	// js.configs.recommended は files 未指定エントリを含むため、JS/TS/Svelte 系のみに限定する
-	...restrictFiles(js.configs.recommended, [
-		"**/*.js",
-		"**/*.mjs",
-		"**/*.ts",
-		"**/*.mts",
-		"**/*.svelte",
-		"**/*.svelte.js"
-	]),
+	// js.configs.recommended は files 未指定エントリを含むため、
+	// defineConfig() の extends + files（intersects 仕様）で JS/TS/Svelte 系のみに限定する
+	{
+		files: [
+			"**/*.js",
+			"**/*.mjs",
+			"**/*.ts",
+			"**/*.mts",
+			"**/*.svelte",
+			"**/*.svelte.js"
+		],
+		extends: [ js.configs.recommended ]
+	},
 
-	// tseslint.configs.recommended も files 未指定エントリ（@typescript-eslint/* ルール本体等）を含むため TS/Svelte 系のみに限定する
-	...restrictFiles(tseslint.configs.recommended, [
-		"**/*.ts",
-		"**/*.mts",
-		"**/*.cts",
-		"**/*.tsx",
-		"**/*.svelte",
-		"**/*.svelte.ts",
-	]),
+	// tseslint.configs.recommended も files 未指定エントリ（@typescript-eslint/* ルール本体等）を含むため、
+	// TS/Svelte 系のみに限定する
+	{
+		files: [
+			"**/*.ts",
+			"**/*.mts",
+			"**/*.cts",
+			"**/*.tsx",
+			"**/*.svelte",
+			"**/*.svelte.ts",
+		],
+		extends: [ tseslint.configs.recommended ]
+	},
 
-	// svelte.configs.recommended も files 未指定エントリ（comment-directive 等）を含むため .svelte のみに限定する
-	...restrictFiles(svelte.configs.recommended, [
-		"**/*.svelte",
-		"**/*.svelte.js",
-		"**/*.svelte.ts"
-	]),
+	// svelte.configs.recommended も files 未指定エントリ（comment-directive 等）を含むため、
+	// .svelte のみに限定する
+	{
+		files: [
+			"**/*.svelte",
+			"**/*.svelte.js",
+			"**/*.svelte.ts"
+		],
+		extends: [ svelte.configs.recommended ]
+	},
 
 	// Rules for TypeScript
 	{
@@ -475,4 +467,4 @@ export default [
 			"import-x/no-unresolved": "off",  // TypeScript が解決するため無効化
 		}
 	}
-];
+]);
