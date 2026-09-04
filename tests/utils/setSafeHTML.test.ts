@@ -31,12 +31,33 @@ const testData = {
 				name: "should apply DOMPurify options (ALLOWED_TAGS)",
 				input: { html: "<div><p>Hello</p><b>Bold</b></div>", options: { ALLOWED_TAGS: [ "p" ] } },
 				expected: "<p>Hello</p>Bold"
+			},
+			{
+				name: "should remove SVG by default when options are omitted",
+				input: "<div><svg><circle cx=\"50\" cy=\"50\" r=\"40\" /></svg><p>Hello</p></div>",
+				expected: "<div><p>Hello</p></div>"
+			},
+			{
+				name: "should remove MathML by default when options are omitted",
+				input: "<div><math><mi>x</mi></math><p>Hello</p></div>",
+				expected: "<div><p>Hello</p></div>"
+			},
+			{
+				name: "should apply default options and remove SVG when empty object options is passed",
+				input: { html: "<div><svg><circle cx=\"50\" cy=\"50\" r=\"40\" /></svg><p>Hello</p></div>", options: {} },
+				expected: "<div><p>Hello</p></div>"
+			},
+			{
+				name: "should allow SVG when USE_PROFILES includes svg explicitly",
+				input: { html: "<div><svg><circle cx=\"50\" cy=\"50\" r=\"40\"></circle></svg></div>", options: { USE_PROFILES: { html: true, svg: true } } },
+				expected: "<div><svg><circle cx=\"50\" cy=\"50\" r=\"40\"></circle></svg></div>"
 			}
 		],
 		error: [
 			{ name: "should throw TypeError if htmlString is not a string", input: 123, expected: /must be a string/ },
 			{ name: "should throw TypeError if options is not an object", input: { html: "test", options: 123 }, expected: /must be an object/ },
-			{ name: "should throw TypeError if options is null", input: { html: "test", options: null }, expected: /must be an object/ }
+			{ name: "should throw TypeError if options is null", input: { html: "test", options: null }, expected: /must be an object/ },
+			{ name: "should throw TypeError if options is an array", input: { html: "test", options: [] }, expected: /must be an object/ }
 		]
 	},
 	createSafeDOM: {

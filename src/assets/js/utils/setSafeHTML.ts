@@ -2,7 +2,7 @@
  * Safely sets an HTML string to an element using sanitization and replaceChildren instead of innerHTML.
  *
  * @file
- * @lastModified 2026-04-18
+ * @lastModified 2026-09-04
  */
 
 // Import NPM Package
@@ -14,7 +14,22 @@ import type { Config as DOMPurifyConfig } from "dompurify";
 
 
 /**
+ * The default options are set to use the "html" profile,
+ * which allows a safe subset of HTML elements and attributes.
+ * This ensures that any HTML content passed to the sanitization
+ * function is cleaned of potentially harmful scripts or tags,
+ * while still allowing for standard HTML formatting.
+ */
+const HTML_SANITIZE_DEFAULT_OPTIONS: DOMPurifyConfig = {
+	USE_PROFILES: { html: true }
+};
+
+/**
  * Determines whether a value is empty (null, undefined, an empty string, or whitespace-only).
+ *
+ * @remarks
+ * Any other falsy, non-string value (e.g. 0, false, NaN) is also treated as empty,
+ * since this function is only ever used to gate htmlString handling upstream.
  *
  * @param   {unknown} value - The value to check
  * @returns {boolean}         true if empty, otherwise false
@@ -45,22 +60,34 @@ function validateElement(element: unknown): void {
 }
 
 /**
- * Validates the arguments passed to createSafeHTML().
+ * Validates that the provided htmlString is a string.
  *
  * @remarks
- * Both parameters are typed as `unknown` intentionally to enforce Fail-Fast validation
+ * Typed as `unknown` intentionally to enforce Fail-Fast validation
  * regardless of how the function is called at runtime (e.g., via untyped JavaScript).
  *
  * @param  {unknown}   htmlString - The HTML string to be sanitized
- * @param  {unknown}   options    - DOMPurify configuration options
- * @throws {TypeError}              Throws if htmlString is not a string, or if options is not an object
+ * @throws {TypeError}              Throws if htmlString is not a string
  */
-function validateArguments(htmlString: unknown, options: unknown): void {
-	// htmlString: Check if it's a string
+function validateHtmlString(htmlString: unknown): void {
 	if (typeof htmlString !== "string") {
 		throw new TypeError(`Invalid: argument "htmlString" must be a string, but received type ${typeof htmlString}`);
 	}
+}
 
+/**
+ * Validates that the provided options is a valid DOMPurify configuration object, if provided.
+ *
+ * @remarks
+ * Typed as `unknown` intentionally to enforce Fail-Fast validation
+ * regardless of how the function is called at runtime (e.g., via untyped JavaScript).
+ * Called independently of htmlString's emptiness so that an invalid options value is
+ * always rejected, even when htmlString is null, undefined, or an empty string.
+ *
+ * @param  {unknown}   options - DOMPurify configuration options
+ * @throws {TypeError}           Throws if options is not an object
+ */
+function validateOptions(options: unknown): void {
 	// options: Check if it's valid as DOMPurify configuration options
 	// Since typeof [] is "object", a check using Array.isArray is necessary to exclude arrays
 	if (options !== undefined && (typeof options !== "object" || options === null || Array.isArray(options))) {
@@ -113,20 +140,30 @@ function createSafeDOM(htmlString: string | null | undefined, options?: DOMPurif
 /**
  * Sanitizes an HTML string and returns the sanitized HTML string.
  *
+ * @remarks
+ * When options is omitted or an empty object (`{}`), HTML_SANITIZE_DEFAULT_OPTIONS is applied
+ * instead of falling through to DOMPurify's own built-in default (which is less restrictive
+ * than the "html" profile). Pass an explicit, non-empty DOMPurifyConfig to opt out of this default.
+ *
  * @param   {string | null | undefined} htmlString - The HTML string to sanitize. Returns an empty string if null, undefined, empty, or whitespace-only
  * @param   {DOMPurifyConfig}           options    - DOMPurify configuration options
  * @returns {string}                                 The sanitized HTML string
  */
 function createSafeHTML(htmlString: string | null | undefined, options?: DOMPurifyConfig): string {
+	// Validate options regardless of htmlString's emptiness, so an invalid options
+	// value is always rejected rather than silently skipped on an empty-string return.
+	validateOptions(options);
+
 	const isEmpty = isEmptyString(htmlString);
 
 	if (isEmpty) {
 		return "";
 	}
 
-	validateArguments(htmlString, options);
+	validateHtmlString(htmlString);
 
-	const sanitizedHTML = DOMPurify.sanitize(htmlString as string, options ?? {});
+	const isEmptyOptions = !options || Object.keys(options).length === 0;
+	const sanitizedHTML  = DOMPurify.sanitize(htmlString as string, isEmptyOptions ? HTML_SANITIZE_DEFAULT_OPTIONS : options);
 
 	return sanitizedHTML;
 }
