@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 - The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.28.2] - 2026-09-04
+
+### Changed
+
+- Enhanced content sanitization across internal utilities by enforcing strict HTML-only profiles by default, mitigating potential security risks from unexpected or malicious strings.
+- Refined the changelog viewer architecture and rendering pipeline, improving overall display stability and security when browsing release notes.
+
 ## [1.28.1] - 2026-09-01
 
 ### Fixed
