@@ -22,7 +22,8 @@
 	import { setRootFontSize } from "@/assets/js/utils/setRootFontSize";
 
 	// Import Types
-	import type { ChangelogEntry } from "../lib/changelogParser";
+	import type { Config as DOMPurifyConfig } from "dompurify";
+	import type { ChangelogEntry }            from "../lib/changelogParser";
 
 
 
@@ -32,9 +33,16 @@
 		await loadChangelog();
 	});
 
-	// Constants
-	const ALLOW_HTML_ATTRIBUTE = {
-		ALLOWED_ATTR: [ "href", "title", "target", "rel" ]
+	/**
+	 * Configuration for DOMPurify.
+	 *
+	 * @type {DOMPurifyConfig}
+	 *
+	 * @see {@link https://github.com/cure53/DOMPurify/wiki/Default-TAGs-ATTRIBUTEs-allow-list-&-blocklist#default-tags-attributes-allow-list--blocklist|Default TAGs ATTRIBUTEs allow list & blocklist - DOMPurify}
+	 */
+	const SANITIZE_OPTIONS_FOR_MARKDOWN: DOMPurifyConfig = {
+		USE_PROFILES: { html: true },  // The default HTML profile is applied for sanitization. SVG and MathML are not permitted.
+		ADD_ATTR    : [ "target" ]     // Add "target" to the default allowlist.
 	};
 
 	/**
@@ -50,13 +58,13 @@
 
 
 <!-- Snippet: Renders a single version entry. -->
-{#snippet version_entry(entry: ChangelogEntry)}
+{#snippet version_entry(entry: ChangelogEntry, options: DOMPurifyConfig)}
 	<article class="version-entry">
 		<h3>[{entry.version}] - {entry.date}</h3>
 
 		<div class="version-content">
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-			{@html createSafeHTML(entry.contentHtml, ALLOW_HTML_ATTRIBUTE)}
+			{@html createSafeHTML(entry.contentHtml, options)}
 		</div>
 	</article>
 {/snippet}
@@ -88,7 +96,7 @@
 					<h2>Latest</h2>
 
 					{#each changelogState.latestEntries as entry (entry.version)}
-						{@render version_entry(entry)}
+						{@render version_entry(entry, SANITIZE_OPTIONS_FOR_MARKDOWN)}
 					{/each}
 				</section>
 
@@ -100,7 +108,7 @@
 
 						<div id="marked">
 							{#each changelogState.pastEntries as entry (entry.version)}
-								{@render version_entry(entry)}
+								{@render version_entry(entry, SANITIZE_OPTIONS_FOR_MARKDOWN)}
 							{/each}
 						</div>
 					</details>
