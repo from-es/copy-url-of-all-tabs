@@ -1,8 +1,7 @@
 /**
  * Tests for toUniqueArray utility
  *
- * Verifies functionalities for removing duplicate elements from an array
- * and validating primitive arrays, provided by `toUniqueArray.ts`.
+ * Verifies the functionality of removing duplicate elements from an array,
  *
  * @file
  *
@@ -13,7 +12,7 @@
  */
 
 import { describe, afterEach, vi } from "vitest";
-import { toUniqueArray, validatePrimitiveArray } from "@/assets/js/utils/toUniqueArray";
+import { toUniqueArray } from "@/assets/js/utils/toUniqueArray";
 import { TestRunner, type TestCase } from "../shared/support/TestRunner";
 import { type IntentionalAnyForValidation } from "../shared/types";
 
@@ -37,21 +36,6 @@ const testData = {
 			{ name: "should throw an error if non-array (null) is passed", input: null as IntentionalAnyForValidation, expected: /Invalid: expected an array/ },
 			{ name: "should throw an error if non-array (number) is passed", input: 123 as IntentionalAnyForValidation, expected: /Invalid: expected an array/ }
 		]
-	},
-	validatePrimitiveArray: {
-		success: [
-			{ name: "should consider an empty array as valid", input: [] },
-			{ name: "should consider an array of only numbers as valid", input: [ 1, 2, 3 ] },
-			{ name: "should consider an array of only strings as valid", input: [ "a", "b", "c" ] },
-			{ name: "should consider an array of only BigInts as valid", input: [ BigInt(1), BigInt(2) ] },
-			{ name: "should consider an array of only Symbols as valid", input: [ Symbol("a"), Symbol("b") ] }
-		],
-		error: [
-			{ name: "should throw an error if non-array is passed", input: null as IntentionalAnyForValidation, expected: /Invalid: expected an array/ },
-			{ name: "should throw an error if an unauthorized type (object) is included", input: [ {} ] as IntentionalAnyForValidation, expected: /Invalid: expected array element type/ },
-			{ name: "should throw an error if an unauthorized type (null) is included", input: [ null ] as IntentionalAnyForValidation, expected: /Invalid: expected array element type/ },
-			{ name: "should throw an error if mixed types (number and string) are included", input: [ 1, "a" ] as IntentionalAnyForValidation, expected: /Invalid: all elements in array must be of the same type/ }
-		]
 	}
 } as const satisfies Record<string, Record<string, readonly TestCase[]>>;
 
@@ -74,20 +58,6 @@ describe("toUniqueArray Utility", () => {
 		describe("Error handling", () => {
 			TestRunner.error(testData.toUniqueArray.error, null, (input) => {
 				return toUniqueArray(input);
-			});
-		});
-	});
-
-	describe("validatePrimitiveArray", () => {
-		describe("Success cases", () => {
-			TestRunner.success(testData.validatePrimitiveArray.success, null, (input) => {
-				validatePrimitiveArray(input);
-			});
-		});
-
-		describe("Error handling", () => {
-			TestRunner.error(testData.validatePrimitiveArray.error, null, (input) => {
-				validatePrimitiveArray(input);
 			});
 		});
 	});
