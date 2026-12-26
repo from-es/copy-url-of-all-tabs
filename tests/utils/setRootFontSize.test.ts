@@ -41,9 +41,7 @@ const testData = {
 			expected: {
 				rootBaseFontSize: "16px",
 				rootFontSize: "var(--base-font-size)",
-				// NOTE: JSDOM (as of current version) fails to report priority for documentElement.style
-				// even if set correctly. In a real browser, this would be "important".
-				rootFontSizePriority: "",
+				rootFontSizePriority: "important",
 				bodyFontSize: "1rem",
 				bodyFontSizePriority: "important"
 			}
@@ -54,7 +52,7 @@ const testData = {
 			expected: {
 				rootBaseFontSize: "24px",
 				rootFontSize: "var(--base-font-size)",
-				rootFontSizePriority: "",
+				rootFontSizePriority: "important",
 				bodyFontSize: "1rem",
 				bodyFontSizePriority: "important"
 			}
