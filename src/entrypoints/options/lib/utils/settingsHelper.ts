@@ -106,7 +106,7 @@ function disableElementTemporarily(element: HTMLElement, duration: number): void
 	}
 
 	element.setAttribute("disabled", "true");
-	setTimeout((elm) => { elm.removeAttribute("disabled"); }, duration, element);
+	setTimeout((elm: HTMLElement) => { elm.removeAttribute("disabled"); }, duration, element);
 }
 
 /**

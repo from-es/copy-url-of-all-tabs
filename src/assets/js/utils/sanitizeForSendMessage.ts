@@ -35,7 +35,7 @@ function sanitizeForSendMessage<T>(data: T, options: SanitizeOptions = { checkOn
 		const err = error as Error;
 
 		// DataCloneError occurs if the object contains non-cloneable properties.
-		// eslint-disable-next-line quotes
+		// eslint-disable-next-line @stylistic/quotes
 		if (err.name === 'DataCloneError') {
 			if (checkOnly) {
 				// If only checking, throw an error to notify.

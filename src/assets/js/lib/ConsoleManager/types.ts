@@ -35,11 +35,11 @@ const METHOD_TO_LEVEL: Record<ConsoleMethod, LogLevel> = {
 type TimeCoordinate = "UTC" | "GMT";
 
 interface ConsoleManagerOptions {
-  logging       : boolean;
-  loglevel      : LogLevel;
-  methodLabel   : boolean;
-  timestamp     : boolean;
-  timecoordinate: TimeCoordinate;
+	logging       : boolean;
+	loglevel      : LogLevel;
+	methodLabel   : boolean;
+	timestamp     : boolean;
+	timecoordinate: TimeCoordinate;
 }
 
 

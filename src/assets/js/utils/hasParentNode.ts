@@ -6,11 +6,11 @@
  */
 
 interface ParentNodeInfo {
-  elm : ParentNode | null;
-  hasP: boolean;
-  name: string;
-  isA : boolean;
-  href: string | undefined;
+	elm : ParentNode | null;
+	hasP: boolean;
+	name: string;
+	isA : boolean;
+	href: string | undefined;
 }
 
 
