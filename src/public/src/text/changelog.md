@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 - The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.28.3] - 2026-12-26
+
+### Changed
+
+- Updated internal and runtime dependencies to their latest supported versions to improve overall extension stability and compatibility.
+- Performed internal code cleanup and maintenance to improve extension maintainability and reliability.
+
 ## [1.28.2] - 2026-09-04
 
 ### Changed
