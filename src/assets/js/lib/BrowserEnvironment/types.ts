@@ -135,7 +135,7 @@ type UserAgentDataValues = {
 	readonly platform       ?: string;
 	readonly platformVersion?: string;  // detail.platformVersion would require extra processing
 	readonly wow64          ?: boolean;
-}
+};
 
 /**
  * Extends the Navigator interface to include the `userAgentData` property from the Client Hints API.
@@ -152,7 +152,7 @@ type NavigatorUserAgentData = {
 	 * @returns {Promise<UserAgentDataValues>}          A promise that resolves with an object containing the requested values.
 	 */
 	getHighEntropyValues(_hints: string[]): Promise<UserAgentDataValues>;
-}
+};
 // ----------------------------------------------------------------------------------------------------------------------------
 
 

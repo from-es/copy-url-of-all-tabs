@@ -33,9 +33,9 @@ type EventOnClickActionResult = ResultCore & {
 	/** Clipboard information. */
 	clipboard: {
 	/** The direction of the clipboard operation (e.g., "copy", "paste"). */
-	direction: string | null;
-	/** The text content of the clipboard. */
-	text: string | null;
+		direction: string | null;
+		/** The text content of the clipboard. */
+		text: string | null;
 	};
 };
 
@@ -48,9 +48,9 @@ type ConcreteResult = ResultCore & {
 	/** Clipboard information. */
 	clipboard: {
 	/** The direction of the clipboard operation. */
-	direction: string;
-	/** The text content of the clipboard. */
-	text: string;
+		direction: string;
+		/** The text content of the clipboard. */
+		text: string;
 	};
 };
 
