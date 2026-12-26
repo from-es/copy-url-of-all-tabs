@@ -21,7 +21,7 @@ class QueueClass {
 	readonly #LOWEST_PRIORITY: number = 0;
 	readonly #empty          : number = 0;
 	readonly #queue          : PQueue;
-	         #HighestPriority: number = this.#LOWEST_PRIORITY + 1;
+	#HighestPriority: number = this.#LOWEST_PRIORITY + 1;
 
 	/**
 	 * @param {number} concurrency - The number of tasks to execute concurrently.

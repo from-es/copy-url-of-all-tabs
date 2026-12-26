@@ -65,9 +65,15 @@ const customRulesLineBreakRules = [
 	// JavaScript/TypeScript/JSON: stylistic ルールを適用
 	{
 		files: [
-			"**/*.js", "**/*.cjs", "**/*.mjs", "**/*.jsx",
-			"**/*.ts", "**/*.tsx",
-			"**/*.svelte", "**/*.svelte.js", "**/*.svelte.ts",
+			"**/*.js",
+			"**/*.cjs",
+			"**/*.mjs",
+			"**/*.jsx",
+			"**/*.ts",
+			"**/*.tsx",
+			"**/*.svelte",
+			"**/*.svelte.js",
+			"**/*.svelte.ts",
 			"**/*.json"
 		],
 		ignores: [
@@ -98,8 +104,9 @@ const customRules = [
 			"**/*.svelte.js"
 		],
 		plugins: {
-			"import-x": importX,
-			jsdoc     : jsdoc
+			"import-x"  : importX,
+			jsdoc       : jsdoc,
+			"@stylistic": stylistic
 		},
 		settings: {
 			// Import 関連
@@ -145,28 +152,43 @@ const customRules = [
 			"prefer-const"  : "warn",  // 「const ではないが再割り当てされない変数」に警告
 
 			// Stylistic Issues
-			"comma-style"       : [ "error", "last" ],                      // 配列要素、オブジェクトプロパティ、または変数宣言と同じ行の後ろ or 上にカンマを置く
-			"semi"              : [ "error", "always" ],                    // ステートメントの末尾にセミコロンを置く
-			"no-inline-comments": "off",                                    // コードと同じ行へのコメントを許可
-			"indent"            : [ "error", "tab", { "SwitchCase": 1 } ],  // コードのインデントタイプとサイズを指定
-			"max-len"           : "off",                                    // コードの一行辺りの文字数制限を無効
+			"@stylistic/comma-style"       : [ "error", "last" ],                      // 配列要素、オブジェクトプロパティ、または変数宣言と同じ行の後ろ or 上にカンマを置く
+			"@stylistic/semi"              : [ "error", "always" ],                    // ステートメントの末尾にセミコロンを置く
+			"@stylistic/no-inline-comments": "off",                                    // コードと同じ行へのコメントを許可
+			"@stylistic/indent"            : [ "error", "tab", { "SwitchCase": 1 } ],  // コードのインデントタイプとサイズを指定
+			"@stylistic/max-len"           : "off",                                    // コードの一行辺りの文字数制限を無効
 
 			// Spacing
-			"array-bracket-spacing": [ "error", "always" ],                            // 配列の括弧と他のトークンの間にスペースを入れる
-			"block-spacing"        : [ "error", "always" ],                            // ブロックと同じ行上の次のトークンの内側にスペースを入れる
-			"func-call-spacing"    : [ "error", "never" ],                             // 関数名とそれを呼び出すかっこの間のスペースは不許可
-			"no-trailing-spaces"   : "error",                                          // 行末に空白文字 (スペース、タブ、その他の Unicode 空白文字) は不許可
-			"space-before-blocks"  : [ "error", "always" ],                            // ブロックの前には常に少なくとも1つのスペースを入れる
-			"spaced-comment"       : [ "error", "always" ],                            // // または /* で始まるコメント後にスペースを強制
-			"keyword-spacing"      : [ "error", { "before": true, "after": true } ],   // キーワードの前後に一貫したスペースを入れる
-			"space-infix-ops"      : [ "error", { "int32Hint": false } ],              // 挿入演算子の周囲にスペースが必要
-			"comma-spacing"        : [ "error", { "before": false, "after": true } ],  // カンマ前後のスペース有無を指定
-			"semi-spacing"         : [ "error", { "before": false, "after": true } ],  // セミコロン前後のスペース有無を指定
-			"space-unary-ops"      : [ 2, { "words": true, "nonwords": false } ],      // words 単項演算子の後と nonwords 単項演算子の前後のスペースに関する一貫性を強制
+			"@stylistic/list-style": [
+				"error",
+				{
+					"overrides": {
+						"[]": {
+							"singleLine": {
+								"spacing": "always"
+							}
+						},
+						"{}": "off",
+						"()": "off",
+						"<>": "off"
+					}
+				}
+			],                                                                                     // 配列の括弧と他のトークンの間にスペースを入れる
+			"@stylistic/block-spacing"        : [ "error", "always" ],                            // ブロックと同じ行上の次のトークンの内側にスペースを入れる
+			"@stylistic/function-call-spacing": [ "error", "never" ],                             // 関数名とそれを呼び出すかっこの間のスペースは不許可
+			"@stylistic/no-trailing-spaces"   : "error",                                          // 行末に空白文字 (スペース、タブ、その他の Unicode 空白文字) は不許可
+			"@stylistic/space-before-blocks"  : [ "error", "always" ],                            // ブロックの前には常に少なくとも1つのスペースを入れる
+			"@stylistic/spaced-comment"       : [ "error", "always" ],                            // // または /* で始まるコメント後にスペースを強制
+			"@stylistic/keyword-spacing"      : [ "error", { "before": true, "after": true } ],   // キーワードの前後に一貫したスペースを入れる
+			"@stylistic/space-infix-ops"      : [ "error", { "int32Hint": false } ],              // 挿入演算子の周囲にスペースが必要
+			"@stylistic/comma-spacing"        : [ "error", { "before": false, "after": true } ],  // カンマ前後のスペース有無を指定
+			"@stylistic/semi-spacing"         : [ "error", { "before": false, "after": true } ],  // セミコロン前後のスペース有無を指定
+			"@stylistic/space-unary-ops"      : [ 2, { "words": true, "nonwords": false } ],      // words 単項演算子の後と nonwords 単項演算子の前後のスペースに関する一貫性を強制
 
 			// Import
 			"import-x/order": [
-				"error", {
+				"error",
+				{
 					"groups": [
 						"builtin",   // Node.js 組み込みモジュール
 						"external",  // 外部ライブラリ（npm package）
@@ -214,7 +236,8 @@ const customRules = [
 
 			// JSDoc: 付与の推奨
 			"jsdoc/require-jsdoc": [
-				"warn", {
+				"warn",
+				{
 					"require": {
 						"ClassDeclaration"   : true,  // クラス定義
 						"MethodDefinition"   : true,  // クラス内メソッド
@@ -229,7 +252,9 @@ const customRules = [
 
 			// JSDoc: 空行（グルーピング）の制御
 			"jsdoc/tag-lines": [
-				"warn", "any", {
+				"warn",
+				"any",
+				{
 					"startLines"          : 1,  // タグがある時は説明文との間に1行空ける
 					"startLinesWithNoTags": 0,  // タグがない時は説明文の直ぐ後で閉じる
 					"endLines"            : 0   // 最後のタグと閉じ記号の間は0行とする
@@ -238,7 +263,8 @@ const customRules = [
 
 			// JSDoc: 独自タグの許可設定
 			"jsdoc/check-tag-names": [
-				"warn", {
+				"warn",
+				{
 					"definedTags": [
 						"lastModified",  // 最終更新日
 						"dependency",    // 外部依存関係
@@ -249,7 +275,8 @@ const customRules = [
 
 			// JSDoc: タグ順序の正規化
 			"jsdoc/sort-tags": [
-				"warn", {
+				"warn",
+				{
 					"linesBetween": 1,
 					"tagSequence": [
 						// Group 1: Info
@@ -267,8 +294,17 @@ const customRules = [
 						// Group 5: Definition
 						{
 							"tags": [
-								"public", "private", "protected", "static", "readonly",
-								"class", "function", "method", "constructor", "interface", "property"
+								"public",
+								"private",
+								"protected",
+								"static",
+								"readonly",
+								"class",
+								"function",
+								"method",
+								"constructor",
+								"interface",
+								"property"
 							]
 						},
 
@@ -290,9 +326,12 @@ const customRules = [
 			"**/*.svelte",
 			"**/*.svelte.js"
 		],
+		plugins: {
+			"@stylistic": stylistic
+		},
 		rules: {
 			// Stylistic Issues
-			"quotes": [ "error", "double", { avoidEscape: true, "allowTemplateLiterals": true } ]  // 可能な限り二重引用符を使用
+			"@stylistic/quotes": [ "error", "double", { avoidEscape: true, "allowTemplateLiterals": "always" } ]  // 可能な限り二重引用符を使用
 		}
 	},
 	{

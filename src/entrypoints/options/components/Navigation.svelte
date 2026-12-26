@@ -20,9 +20,9 @@
 <div id="sidebar">
 	<article>
 		<ul id="tabnav">
-			<li><a href="#about"   title="About"           class:active={current === "about"  }>About</a></li>
-			<li><a href="#setting" title="Setting"         class:active={current === "setting"}>Setting</a></li>
-			<li><a href="#config"  title="Import / Export" class:active={current === "config" }>Import / Export</a></li>
+			<li><a href="#about"   title="About"           class={{ active: current === "about"   }}>About</a></li>
+			<li><a href="#setting" title="Setting"         class={{ active: current === "setting" }}>Setting</a></li>
+			<li><a href="#config"  title="Import / Export" class={{ active: current === "config"  }}>Import / Export</a></li>
 		 </ul>
 	</article>
 

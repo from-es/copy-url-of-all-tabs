@@ -8,7 +8,7 @@
 
 	import { onMount } from "svelte";
 
-	export let count: number = 0;
+	let { count = $bindable(0) }: { count?: number } = $props();
 	const increment = () => {
 		count += 1;
 	};
@@ -23,5 +23,5 @@
 <main>
 	<h1>Counter</h1>
 	<p>Current count: {count}</p>
-	<button on:click={increment}>Increment</button>
+	<button onclick={increment}>Increment</button>
 </main>

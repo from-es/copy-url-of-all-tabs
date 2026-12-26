@@ -145,8 +145,10 @@ function createExtendedError<T extends Error = Error, D extends Record<string, u
 	const error = new ErrorType(message, cause !== undefined ? { cause } : {}) as T & ExtendedError<D>;
 
 	// Capture stack trace immediately after instantiation so the trace points to the caller.
-	if (typeof Error.captureStackTrace === "function" && stackStartFn !== null) {
-		Error.captureStackTrace(error, stackStartFn);
+	// Use a narrow local type because Error.captureStackTrace is a V8 extension not in ES/DOM lib types.
+	const captureStackTrace = (Error as { captureStackTrace?: (targetObject: object, constructorOpt?: unknown) => void }).captureStackTrace;
+	if (typeof captureStackTrace === "function" && stackStartFn !== null) {
+		captureStackTrace(error, stackStartFn);
 	}
 
 	// Use Object.defineProperty to enforce readonly at the runtime level,

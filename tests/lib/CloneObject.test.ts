@@ -33,7 +33,7 @@ describe("cloneObject Utility", () => {
 		const obj = { a: 1, b: fn };
 
 		// Simulate DataCloneError via mock
-		const spy = vi.spyOn(global, "structuredClone").mockImplementation(() => {
+		const spy = vi.spyOn(globalThis, "structuredClone").mockImplementation(() => {
 			throw new DOMException("clone failed", "DataCloneError");
 		});
 
@@ -53,9 +53,9 @@ describe("cloneObject Utility", () => {
 
 	it("should copy using cloneDeep in environments where structuredClone is undefined", () => {
 		// Temporarily delete structuredClone to simulate the environment
-		const originalStructuredClone = global.structuredClone;
+		const originalStructuredClone = globalThis.structuredClone;
 		// @ts-expect-error: Overwriting the environment for testing
-		delete global.structuredClone;
+		delete globalThis.structuredClone;
 
 		const obj = { a: 1, b: 2 };
 		const result = cloneObject(obj);
@@ -64,11 +64,11 @@ describe("cloneObject Utility", () => {
 		expect(result).not.toBe(obj);
 
 		// Restore environment
-		global.structuredClone = originalStructuredClone;
+		globalThis.structuredClone = originalStructuredClone;
 	});
 
 	it("should re-throw exceptions other than DataCloneError thrown by structuredClone", () => {
-		vi.spyOn(global, "structuredClone").mockImplementation(() => {
+		vi.spyOn(globalThis, "structuredClone").mockImplementation(() => {
 			throw new Error("Unexpected error");
 		});
 		const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});

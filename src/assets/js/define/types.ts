@@ -228,7 +228,7 @@ type Define_Delta = {
 		readonly Badge      : "Badge Settings";
 		readonly KeyBindings: "Key Bindings Settings";
 	};
-}
+};
 type VerificationRule = {
 	property: string;
 	fail    : () => unknown;
